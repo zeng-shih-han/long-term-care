@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>享輔・再相見 | 官方網站輔具目錄大廳</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body { font-family: 'Microsoft JhengHei', sans-serif; background-color: #faf8f5; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <nav class="bg-white border-b border-stone-200 px-8 py-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-3">
+            <span class="text-3xl" onclick="window.location.href='/register'" class="cursor-pointer">🤝</span>
+            <span class="text-2xl font-bold text-stone-800 tracking-wide cursor-pointer" onclick="window.location.href='/register'">享輔・再相見</span>
+        </div>
+        <div class="flex gap-6 text-lg font-bold">
+            <a href="/catalog" class="text-teal-700 border-b-2 border-teal-700 px-1 py-1">輔具目錄大廳</a>
+            <a href="/donor" class="text-stone-600 hover:text-teal-700">我要捐贈</a>
+            <a href="/admin" class="text-stone-500 hover:text-slate-800 text-sm font-medium border border-stone-300 px-2 py-1 rounded bg-stone-50">切換至管理後台</a>
+        </div>
+    </nav>
+
+    <div class="flex-1 max-w-7xl w-full mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 px-6 py-8">
+        
+        <aside class="md:col-span-4 space-y-4">
+            <div class="bg-white p-5 rounded-2xl shadow-md border border-stone-200">
+                <h2 class="text-xl font-extrabold text-stone-800 mb-4 pb-2 border-b border-stone-100 flex items-center gap-2">📂 輔具分類搜尋</h2>
+                
+                <div class="space-y-4">
+                    <div class="bg-stone-50 p-3 rounded-xl border border-stone-200">
+                        <h3 class="font-bold text-stone-700 text-md mb-2">1. 居家生活輔具類</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="showItems('拐杖')" class="bg-white hover:bg-teal-50 text-stone-700 font-medium py-2 px-3 rounded-xl text-sm border border-stone-300 text-left">1-1 拐杖</button>
+                            <button onclick="showItems('四腳拐')" class="bg-white hover:bg-teal-50 text-stone-700 font-medium py-2 px-3 rounded-xl text-sm border border-stone-300 text-left">1-2 四腳拐</button>
+                            <button onclick="showItems('助行器')" class="bg-white hover:bg-teal-50 text-stone-700 font-medium py-2 px-3 rounded-xl text-sm border border-stone-300 text-left">1-3 助行器</button>
+                            <button onclick="showItems('帶輪型助步車')" class="bg-white hover:bg-teal-50 text-stone-700 font-medium py-2 px-3 rounded-xl text-sm border border-stone-300 text-left">1-4 帶輪助步車</button>
+                        </div>
+                        <p class="text-[11px] text-stone-400 mt-2">（含:便盆椅/沐浴椅/扶手/移位滑墊等）</p>
+                    </div>
+
+                    <div class="bg-stone-50 p-3 rounded-xl border border-stone-200">
+                        <h3 class="font-bold text-stone-700 text-md mb-2">2. 電動床類</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="showItems('居家照顧床架')" class="bg-white hover:bg-teal-50 text-stone-700 font-medium py-2 px-3 rounded-xl text-sm border border-stone-300 text-left">2-1 照顧床架</button>
+                            <button onclick="showItems('氣墊床')" class="bg-white hover:bg-teal-50 text-stone-700 font-medium py-2 px-3 rounded-xl text-sm border border-stone-300 text-left">2-2 氣墊床</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-teal-50/50 p-3 rounded-xl border-2 border-teal-600">
+                        <h3 class="font-extrabold text-teal-900 text-md mb-2 flex justify-between items-center">
+                            <span>3. 手推輪椅類</span>
+                            <span class="bg-teal-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">🔥 最熱門</span>
+                        </h3>
+                        <div class="space-y-2">
+                            <button onclick="showItems('輕量型輪椅')" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 px-4 rounded-xl text-base shadow-sm text-left flex justify-between items-center">
+                                <span>3-1 輕量型輪椅 ♿</span>
+                                <span class="bg-teal-900/40 px-2 py-0.5 rounded text-xs">查看庫存</span>
+                            </button>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="showItems('非輕量型輪椅')" class="bg-white hover:bg-teal-50 text-stone-700 font-medium py-2 px-3 rounded-xl text-xs border border-stone-300 text-left">3-2 非輕量型輪椅</button>
+                                <button onclick="showItems('輪椅座墊')" class="bg-white hover:bg-teal-50 text-stone-700 font-medium py-2 px-3 rounded-xl text-xs border border-stone-300 text-left">3-3 輪椅座墊</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-stone-50 p-3 rounded-xl border border-stone-200">
+                        <h3 class="font-bold text-stone-700 text-md mb-2">4 & 5. 電動與功能型輪椅</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="showItems('電動輪椅')" class="bg-white hover:bg-teal-50 text-stone-700 font-medium py-2 px-3 rounded-xl text-xs border border-stone-300 text-left">4. 電動輪椅</button>
+                            <button onclick="showItems('具移位功能輪椅')" class="bg-white hover:bg-teal-50 text-stone-700 font-medium py-2 px-3 rounded-xl text-xs border border-stone-300 text-left">5-1 具移位功能</button>
+                            <button onclick="showItems('具仰躺功能輪椅')" class="bg-white hover:bg-teal-50 text-stone-700 font-medium py-2 px-3 rounded-xl text-xs border border-stone-300 text-left">5-2 具仰躺功能</button>
+                            <button onclick="showItems('具空中傾倒功能輪椅')" class="bg-white hover:bg-teal-50 text-stone-700 font-medium py-2 px-3 rounded-xl text-xs border border-stone-300 text-left">5-3 具空中傾倒</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="md:col-span-8 bg-white p-6 rounded-2xl shadow-md border border-stone-200 flex flex-col justify-between">
+            <div>
+                <div class="flex justify-between items-center mb-6 pb-3 border-b border-stone-100">
+                    <h2 class="text-2xl font-bold text-stone-800 flex items-center gap-2">🔍 線上即時庫存與尺寸說明</h2>
+                    <span id="target-title" class="bg-teal-100 text-teal-800 text-md font-bold px-4 py-1.5 rounded-full">請點選左側分類項目</span>
+                </div>
+
+                <div id="stock-container" class="grid grid-cols-1 gap-6">
+                    <div class="text-center py-24 border-2 border-dashed border-stone-200 rounded-2xl bg-stone-50/50">
+                        <span class="text-5xl">👈</span>
+                        <p class="text-lg font-bold text-stone-600 mt-4">請點擊左側分類選單</p>
+                        <p class="text-sm text-stone-400 mt-1">例如點選熱門的「3-1 輕量型輪椅」，即可查看大螢幕滿版實體照片與詳細尺寸規格。</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="bg-stone-800 text-stone-400 text-center py-6 border-t border-stone-700 text-sm mt-12">
+        &copy; 2026 享輔・再相見 | 官方網站輔具目錄大廳。
+    </footer>
+
+    <script>
+        const mockData = {
+            "輕量型輪椅": [
+                {
+                    id: "WHEEL-A01",
+                    model: "康揚 KA-Rexton 鋁合金極輕量高階手推輪椅",
+                    size: "座寬 16 吋 / 全車重量 11 公斤 / 適合體重 45-70 公斤之長輩",
+                    status: "尚未借出 (站點現貨可借)",
+                    img: "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=600&auto=format&fit=crop&q=80",
+                    note: "💝 上一位家庭溫馨小卡：這台車陪伴我父親走過康復的日子，希望它也能帶給你們力量。加油！"
+                },
+                {
+                    id: "WHEEL-A02",
+                    model: "富士康 超輕量折疊高強度旅行輪椅",
+                    size: "座寬 14 吋 (窄版小巧款) / 適合體重 40-55 公斤、大樓電梯較小之家庭",
+                    status: "尚未借出 (站點現貨可借)",
+                    img: "https://images.unsplash.com/photo-1597843797221-bf460db708b1?w=600&auto=format&fit=crop&q=80",
+                    note: "⚙️ 技師維修註記：原廠剎車更換全新完畢，全車完成紫外線與醫療酒精最高規殺菌清消。"
+                }
+            ],
+            "助行器": [
+                {
+                    id: "WALK-B01",
+                    model: "恆伸 鋁合金 R 型雙層防滑居家起身型助行器",
+                    size: "扶手高度可調整 75-85 公分 / 適合大腿無力、室內起身困難長輩",
+                    status: "尚未借出 (庫存 3 台)",
+                    img: "https://images.unsplash.com/photo-1620121692029-d088224ddc74?w=600&auto=format&fit=crop&q=80",
+                    note: "防滑腳墊全新耗材更換完畢，抓地力極佳，提供高齡長輩最高室內安全保障。"
+                }
+            ]
+        };
+
+        function showItems(category) {
+            document.getElementById("target-title").innerText = category;
+            const container = document.getElementById("stock-container");
+            container.innerHTML = "";
+
+            const items = mockData[category];
+
+            if (!items || items.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 text-stone-500 bg-stone-50 rounded-2xl border border-stone-200">
+                        <p class="text-xl font-bold">目前「${category}」皆已全數媒合借出 🈵</p>
+                        <p class="text-sm text-stone-400 mt-2">您可以直接在網站上預約到貨通知，系統將會在愛心人士捐贈時優先發送通知給您。</p>
+                        <button onclick="alert('預約成功！當有此類別輔具入庫，我們將立即與您的手機號碼聯繫。')" class="mt-4 bg-teal-700 hover:bg-teal-800 text-white font-bold px-6 py-2.5 rounded-xl text-md shadow shadow-teal-700/20">🔔 預約到貨簡訊通知</button>
+                    </div>`;
+                return;
+            }
+
+            items.forEach(item => {
+                const card = `
+                    <div class="border border-stone-200 rounded-2xl p-6 bg-stone-50/30 hover:bg-white hover:shadow-md transition-all grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                        <div class="md:col-span-4">
+                            <img src="${item.img}" class="w-full h-44 object-cover rounded-xl border border-stone-200 bg-stone-100 shadow-sm">
+                        </div>
+                        <div class="md:col-span-8 space-y-2">
+                            <div class="flex justify-between items-start">
+                                <h4 class="font-bold text-stone-800 text-xl">${item.model}</h4>
+                                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full">${item.status}</span>
+                            </div>
+                            <p class="text-md text-stone-700 font-medium">📋 規格大小：<span class="text-stone-600 font-normal">${item.size}</span></p>
+                            <p class="text-sm text-amber-800 bg-amber-50 rounded-xl p-3 italic border border-amber-200">${item.note}</p>
+                            
+                            <div class="pt-3 border-t border-stone-100 flex justify-between items-center">
+                                <span class="text-xs text-stone-400">系統流水號: ${item.id}</span>
+                                <button onclick="alert('已選定物資：\\n${item.model}\\n\\n現在將引導您進入【步驟二：官方網站借用資格文件填寫與上傳專區】'); window.location.href='/recipient';" class="bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 px-6 rounded-xl text-md shadow-sm transition-colors">
+                                    👍 確認尺寸合適，直接線上借用
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+    </script>
+</body>
+</html>

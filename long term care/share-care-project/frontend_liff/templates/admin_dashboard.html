@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>享輔・再相見 | 長照營運後台綜合管理大腦</title>
+    <!-- 引入 Bootstrap 5 與 TailwindCSS 全效核心 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body { font-family: 'Microsoft JhengHei', -apple-system, sans-serif; background-color: #f8fafc; }
+        .sidebar { width: 260px; background-color: #0f172a; min-height: 100vh; position: fixed; top: 0; left: 0; z-index: 100; transition: all 0.3s; }
+        .main-content { margin-left: 260px; min-height: 100vh; background-color: #f8fafc; }
+        .edit-input { background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; font-size: 13px; font-weight: bold; width: 100%; }
+        .edit-input:focus { background-color: #ffffff; border-color: #0f766e; outline: none; box-shadow: 0 0 0 2px rgba(15,118,110,0.15); }
+        .badge-status { font-size: 11px; font-weight: 8xl; padding: 4px 8px; border-radius: 50px; }
+        .style-scroll::-webkit-scrollbar { width: 6px; }
+        .style-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+    <!-- ==================== 【左側常駐功能選單 Sidebar】 ==================== -->
+    <div class="sidebar text-slate-300 flex flex-col justify-between shadow-xl">
+        <div>
+            <div class="p-6 border-b border-slate-800 flex items-center gap-3">
+                <span class="text-3xl">🤝</span>
+                <div>
+                    <h1 class="text-white font-black text-md tracking-wider">享輔・再相見</h1>
+                    <p class="text-[10px] text-slate-500 font-mono mt-0.5">V2.5.0 長照綜合管理大腦</p>
+                </div>
+            </div>
+            <div class="p-4 space-y-1">
+                <a href="#dash" onclick="scrollToSec('dash')" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-white bg-teal-800 rounded-xl transition-all"><i class="bi bi-speedometer2"></i> 控制台首頁總覽</a>
+                <div class="text-[11px] font-bold text-slate-600 px-4 pt-3 pb-1 tracking-widest">三大主體核心帳本</div>
+                <a href="#sec-inv" onclick="scrollToSec('sec-inv')" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium hover:bg-slate-800 hover:text-white rounded-xl transition-all"><i class="bi bi-box-seam text-emerald-500"></i> 1. 輔具管理總表</a>
+                <a href="#sec-user" onclick="scrollToSec('sec-user')" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium hover:bg-slate-800 hover:text-white rounded-xl transition-all"><i class="bi bi-people text-blue-500"></i> 2. 註冊會員管理</a>
+                <a href="#sec-logi" onclick="scrollToSec('sec-logi')" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium hover:bg-slate-800 hover:text-white rounded-xl transition-all"><i class="bi bi-truck text-indigo-500"></i> 3. 社工與物流任務平台</a>
+                <div class="text-[11px] font-bold text-slate-600 px-4 pt-3 pb-1 tracking-widest">安全稽核與通知</div>
+                <a href="#sec-audit" onclick="scrollToSec('sec-audit')" class="flex items-center gap-3 px-4 py-2.5 text-sm font-medium hover:bg-slate-800 hover:text-white rounded-xl transition-all"><i class="bi bi-shield-check text-amber-500"></i> 4. 操作紀錄系統 (Audit)</a>
+            </div>
+        </div>
+        <div class="p-4 border-t border-slate-800 bg-slate-950/40 text-xs">
+            <div class="flex items-center gap-2 mb-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-slate-400 font-bold">當前承辦：大安站社工中心</span>
+            </div>
+            <button onclick="window.location.href='/catalog';" class="w-full mt-2 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg font-bold transition-all text-[11px]">➔ 返回前台大廳</button>
+        </div>
+    </div>
+
+    <!-- ==================== 【右側主要內容區 Main Content】 ==================== -->
+    <div class="main-content flex flex-col min-h-screen">
+        
+        <!-- 上方常駐 Navbar -->
+        <nav class="bg-white border-b border-slate-200 px-8 py-3.5 flex justify-between items-center shadow-sm sticky top-0 z-40">
+            <div class="flex items-center gap-3">
+                <span class="text-sm font-bold text-slate-400">當前位置：</span>
+                <span id="nav-location" class="text-sm font-black text-slate-800">控制台首頁總覽</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <!-- 右上角通知鈴鐺 -->
+                <div class="dropdown position-relative">
+                    <button class="btn btn-light rounded-full p-2 position-relative" type="button" data-bs-toggle="dropdown" onclick="clearBadge()">
+                        <i class="bi bi-bell text-slate-600 fs-5"></i>
+                        <span id="bell-badge" class="position-absolute top-1 start-7 translate-middle badge rounded-pill bg-danger" style="padding: 4px;"> </span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-xl border-slate-200 p-2 text-xs rounded-2xl w-80 style-scroll" style="max-height: 300px;" id="notification-box">
+                        <li class="dropdown-header font-black text-slate-800 border-b pb-2 mb-1">🔔 即時長照業務通知中心</li>
+                        <li><div class="dropdown-item p-2 bg-red-50 text-red-800 rounded-xl mb-1 font-medium">⚠️ 系統偵測到資產 #AT-20260002 已超過預計歸還日，自動轉為「逾期未歸還」！</div></li>
+                        <li><div class="dropdown-item p-2 bg-teal-50 text-teal-800 rounded-xl mb-1 font-medium">✨ 系統初始化成功：已自動串接 SQLite 實體資料庫。</div></li>
+                    </ul>
+                </div>
+                <div class="h-8 w-px bg-slate-200"></div>
+                <span class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl"><i class="bi bi-person-badge"></i> 承辦人：長照督導組</span>
+            </div>
+        </nav>
+
+        <!-- 即時彈窗 Toast 提示容器 -->
+        <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1050;" id="toast-wrapper"></div>
+
+        <div class="p-6 space-y-8 flex-1 max-w-7xl w-full mx-auto" id="dash">
+
+            <!-- ==================== 【控制台首頁 Dashboard 統計卡片】 ==================== -->
+            <div>
+                <div class="text-xs font-bold text-slate-400 tracking-wider mb-2">📊 CORE SYSTEMS TOTALS / 營運核心數據總覽</div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div onclick="clickStatCard('可借用')" class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm hover:shadow-md cursor-pointer transition-all hover:-translate-y-1">
+                        <div class="flex justify-between items-center text-slate-400"><span class="text-xs font-bold">🟢 可借用數量</span><i class="bi bi-check2-circle text-emerald-500 fs-5"></i></div>
+                        <div class="text-3xl font-black text-slate-800 mt-2" id="stat-avail">1 台</div>
+                        <div class="text-[10px] text-slate-400 mt-2 underline">點擊即時過濾追溯來源 ➔</div>
+                    </div>
+                    <div onclick="clickStatCard('開設已借出')" class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm hover:shadow-md cursor-pointer transition-all hover:-translate-y-1">
+                        <div class="flex justify-between items-center text-slate-400"><span class="text-xs font-bold">🚚 已出借數量</span><i class="bi bi-truck text-blue-500 fs-5"></i></div>
+                        <div class="text-3xl font-black text-slate-800 mt-2" id="stat-rent">1 台</div>
+                        <div class="text-[10px] text-slate-400 mt-2 underline">點擊即時過濾追溯來源 ➔</div>
+                    </div>
+                    <div onclick="clickStatCard('維修中')" class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm hover:shadow-md cursor-pointer transition-all hover:-translate-y-1">
+                        <div class="flex justify-between items-center text-slate-400"><span class="text-xs font-bold">🔧 維修中數量</span><i class="bi bi-wrench-adjustable text-amber-500 fs-5"></i></div>
+                        <div class="text-3xl font-black text-slate-800 mt-2" id="stat-repair">1 台</div>
+                        <div class="text-[10px] text-slate-400 mt-2 underline">點擊即時過濾追溯來源 ➔</div>
+                    </div>
+                    <div onclick="clickStatCard('待整理')" class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm hover:shadow-md cursor-pointer transition-all hover:-translate-y-1">
+                        <div class="flex justify-between items-center text-slate-400"><span class="text-xs font-bold">🛠️ 待整理數量</span><i class="bi bi-arrow-repeat text-purple-500 fs-5"></i></div>
+                        <div class="text-3xl font-black text-slate-800 mt-2" id="stat-dirty">1 台</div>
+                        <div class="text-[10px] text-slate-400 mt-2 underline">點擊即時過濾追溯來源 ➔</div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                    <div onclick="triggerMockEvent('donation')" class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm cursor-pointer hover:bg-slate-800 transition-all">
+                        <div class="text-xs font-bold opacity-70">❤️ 本月新增捐贈數量</div>
+                        <div class="text-3xl font-black mt-2">3 件</div>
+                        <div class="text-[10px] opacity-50 mt-2">點選進入模擬前台民眾「愛心捐贈提交」即時通知 ➔</div>
+                    </div>
+                    <div onclick="triggerMockEvent('borrow')" class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm cursor-pointer hover:bg-slate-800 transition-all">
+                        <div class="text-xs font-bold opacity-70">📋 本月借用次數</div>
+                        <div class="text-3xl font-black mt-2">2 次</div>
+                        <div class="text-[10px] opacity-50 mt-2">點選進入模擬前台民眾「借用申請表」即時通知 ➔</div>
+                    </div>
+                    <div onclick="clickStatCard('逾期未歸還')" class="bg-red-600 text-white p-4 rounded-2xl shadow-md cursor-pointer hover:bg-red-700 transition-all animate-pulse">
+                        <div class="text-xs font-bold opacity-90">⚠️ 逾期未歸還數量 (紅色警示)</div>
+                        <div class="text-3xl font-black mt-2">1 案</div>
+                        <div class="text-[10px] opacity-80 font-bold mt-2 text-yellow-300">一鍵點擊 → 直接進入長照逾期未歸還清單！</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 萬能搜尋篩選控制列 -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 row g-2 items-center">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text bg-slate-50 text-xs fw-bold text-slate-500">🔎 條件搜尋</span>
+                        <input type="text" id="table-search" onkeyup="executeTableFilter()" placeholder="輸入編號、名稱、或人名..." class="form-control text-sm">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-slate-50 text-xs fw-bold text-slate-500">🗂️ 分類篩選</span>
+                        <select id="select-filter-status" onchange="executeTableFilter()" class="form-select text-sm fw-bold">
+                            <option value="全部">-- 顯示完整大帳本所有資料 --</option>
+                            <option value="可借用">🟢 可借用</option>
+                            <option value="已借出">🚚 已借出</option>
+                            <option value="待整理">🛠️ 待整理</option>
+                            <option value="維修中">🔧 維修中</option>
+                            <option value="逾期未歸還">⚠️ 逾期未歸還</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3 text-end">
+                    <button onclick="resetGlobalFilter()" class="text-xs text-teal-700 font-bold hover:underline"><i class="bi bi-x-circle"></i> 清除並重設所有過濾</button>
+                </div>
+            </div>
+
+
+            <!-- ==================== 【三、輔具管理總表】 ==================== -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" id="sec-inv">
+                <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
+                    <div>
+                        <h3 class="text-sm font-black flex items-center gap-2">📋 1. 輔具管理總表</h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">追蹤每一件輔具的唯一自訂不重複編號（AT-2026xxxx），此處之【借用者編號】與下方【註冊會員管理】完美呼應勾稽。</p>
+                    </div>
+                    <span class="bg-slate-800 text-slate-300 font-mono text-[10px] px-2.5 py-1 rounded-md">ID: INVENTORY_SYSTEM</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse" style="min-width: 1200px;">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 font-bold text-[11px] border-b border-slate-200">
+                                <th class="p-3 w-28">輔具編號</th>
+                                <th class="p-3 w-40">輔具名稱</th>
+                                <th class="p-3 w-32">規格尺寸</th>
+                                <th class="p-3 w-16">庫存數</th>
+                                <th class="p-3 w-24">目前狀態</th>
+                                <th class="p-3 w-28 bg-slate-50 text-teal-900 fw-black border-x border-slate-200">借用者編號</th>
+                                <th class="p-3 w-24 bg-slate-50 text-teal-900 fw-black border-r border-slate-200">借用者姓名</th>
+                                <th class="p-3 w-32 bg-slate-50 text-teal-900 fw-black border-r border-slate-200">借用者電話</th>
+                                <th class="p-3">⏳ 歷史操作稽核紀錄軌跡</th>
+                                <th class="p-3 text-right pr-6 w-24">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-xs text-slate-600 divide-y divide-slate-100" id="body-inv">
+                            {% for item in real_items %}
+                            <tr class="inv-data-row" id="inv-tr-{{ item.id }}" data-status="{% if item.id == 2 %}已借出{% else %}{{ item.status }}{% endif %}" data-overdue="{% if item.id == 2 %}true{% else %}false{% endif %}">
+                                <td class="p-3 font-mono font-bold text-slate-900">{{ item.item_code }}</td>
+                                <td class="p-3"><input type="text" id="i-title-{{ item.id }}" class="edit-input font-bold" value="{{ item.title }}"></td>
+                                <td class="p-3"><input type="text" id="i-size-{{ item.id }}" class="edit-input font-mono" value="{{ item.size }}"></td>
+                                <td class="p-3"><input type="number" id="i-stock-{{ item.id }}" class="edit-input text-center text-teal-800" value="{{ item.stock }}"></td>
+                                <td class="p-3">
+                                    <select id="i-status-{{ item.id }}" class="edit-input bg-white text-teal-900" onchange="toggleInvRowBorrowFields('{{ item.id }}', this.value)">
+                                        <option value="可借用" {% if item.status=='可借用' %}selected{% endif %}>🟢 可借用</option>
+                                        <option value="已借出" {% if item.id==2 or item.status=='已借出' %}selected{% endif %}>🚚 已借出</option>
+                                        <option value="待整理" {% if item.status=='待整理' %}selected{% endif %}>🛠️ 待整理</option>
+                                        <option value="維修中" {% if item.status=='維修中' %}selected{% endif %}>🔧 維修中</option>
+                                    </select>
+                                </td>
+                                
+                                <td class="p-3 border-x border-slate-200 bg-slate-50/40">
+                                    <!-- 🌟 這裡的借用者編號格式（如 #USR-002）與下方會員帳本的對開格子完全對齊呼應 -->
+                                    <input type="text" id="i-bcode-{{ item.id }}" class="edit-input font-mono text-slate-700 font-bold" 
+                                           value="{% if item.id == 1 %}#USR-004{% elif item.id == 2 %}#USR-002{% else %}--{% endif %}" 
+                                           {% if item.status != '已借出' and item.id != 2 %}disabled style="opacity:0.5;"{% endif %}>
+                                </td>
+                                <td class="p-3 border-r border-slate-200 bg-slate-50/40">
+                                    <input type="text" id="i-bname-{{ item.id }}" class="edit-input text-slate-800 font-bold" 
+                                           value="{% if item.id == 1 %}王小明{% elif item.id == 2 %}李小華{% else %}--{% endif %}"
+                                           {% if item.status != '已借出' and item.id != 2 %}disabled style="opacity:0.5;"{% endif %}>
+                                </td>
+                                <td class="p-3 border-r border-slate-200 bg-slate-50/40">
+                                    <input type="text" id="i-bphone-{{ item.id }}" class="edit-input font-mono text-slate-700" 
+                                           value="{% if item.id == 1 %}0912345678{% elif item.id == 2 %}0988777666{% else %}--{% endif %}"
+                                           {% if item.status != '已借出' and item.id != 2 %}disabled style="opacity:0.5;"{% endif %}>
+                                </td>
+
+                                <td class="p-3 font-mono text-[11px] text-slate-500">
+                                    <div id="inv-log-text-{{ item.id }}"><i class="bi bi-clock-history"></i> 2026-06-06 12:00 由【社工組長】初始化盤點入庫</div>
+                                </td>
+                                <td class="p-3 text-right pr-6">
+                                    <button onclick="saveInventoryRow('{{ item.id }}', '{{ item.item_code }}')" class="btn btn-xs btn-primary font-bold text-[11px]">儲存修改</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- ==================== 【四、註冊會員管理（已新增：會員編號欄位）】 ==================== -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" id="sec-user">
+                <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
+                    <div>
+                        <h3 class="text-sm font-black flex items-center gap-2">📋 2. 註冊會員管理</h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">已完美部署【會員編號】（如 #USR-002），全功能欄位開放自由修改、編輯並自動記錄操作人與前後軌跡痕跡。</p>
+                    </div>
+                    <span class="bg-slate-800 text-slate-300 font-mono text-[10px] px-2.5 py-1 rounded-md">ID: MEMBER_SYSTEM</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 font-bold text-[11px] border-b border-slate-200">
+                                <!-- 🌟 新增正名：與上方借用者編號完美呼應的會員專屬唯一號碼碼 -->
+                                <th class="p-3 w-28 text-blue-900 fw-black bg-blue-50/50">會員編號</th>
+                                <th class="p-3 w-24">姓名</th>
+                                <th class="p-3 w-28">註冊帳號</th>
+                                <th class="p-3 w-40">聯絡信箱</th>
+                                <th class="p-3 w-32">聯絡電話</th>
+                                <th class="p-3 w-36">系統權限 (角色)</th>
+                                <th class="p-3 w-24">帳號狀態</th>
+                                <th class="p-3">⏳ 歷史變更紀錄與承辦人</th>
+                                <th class="p-3 text-right pr-6 w-24">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-xs text-slate-600 divide-y divide-slate-100" id="body-user">
+                            {% for user in real_users %}
+                            <tr class="user-data-row">
+                                <!-- 🌟 核心串接點：由實體 ID 對齊自動生成的系統唯一會員編號 -->
+                                <td class="p-3 font-mono font-bold text-blue-700 bg-blue-50/30">
+                                    <input type="text" id="u-code-{{ user.id }}" class="edit-input font-mono text-blue-700 text-center" value="#USR-00{{ user.id }}">
+                                </td>
+                                <td class="p-3"><input type="text" id="u-name-{{ user.id }}" class="edit-input font-bold" value="{{ user.full_name }}"></td>
+                                <td class="p-3 font-mono text-slate-500 bg-slate-50 text-center rounded fw-medium">{{ user.username }}</td>
+                                <td class="p-3"><input type="text" id="u-email-{{ user.id }}" class="edit-input font-mono" value="{{ user.email }}"></td>
+                                <td class="p-3"><input type="text" id="u-phone-{{ user.id }}" class="edit-input font-mono" value="{% if user.id == 2 %}0988777666{% elif user.id == 4 %}0912345678{% else %}0912345{{ user.id }}78{% endif %}"></td>
+                                <td class="p-3">
+                                    <select id="u-role-{{ user.id }}" class="edit-input bg-white">
+                                        <option value="admin" {% if user.role=='admin' %}selected{% endif %}>管理員</option>
+                                        <option value="social_worker" {% if user.role=='social_worker' %}selected{% endif %}>社工</option>
+                                        <option value="logistics" {% if user.role=='technician' %}selected{% endif %}>物流人員</option>
+                                        <option value="user" {% if user.role=='user' %}selected{% endif %}>一般使用者</option>
+                                    </select>
+                                </td>
+                                <td class="p-3">
+                                    <select id="u-active-{{ user.id }}" class="edit-input bg-white font-bold" onchange="toggleUserActive('{{ user.id }}', this.value)">
+                                        <option value="active" selected class="text-emerald-600">🟢 啟用</option>
+                                        <option value="disabled" class="text-red-600">⛔ 停用</option>
+                                    </select>
+                                </td>
+                                <td class="p-3 font-mono text-[11px] text-slate-500">
+                                    <div id="user-log-text-{{ user.id }}"><i class="bi bi-clock-history"></i> 2026-06-06 15:00 系統自主註冊開通</div>
+                                </td>
+                                <td class="p-3 text-right pr-6">
+                                    <button onclick="saveUserRow('{{ user.id }}')" class="btn btn-xs btn-dark font-bold text-[11px]">調整權限</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- ==================== 【五、長照社工審查與物流派送平台】 ==================== -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" id="sec-logi">
+                <div class="p-4 bg-slate-50 border-b border-slate-200">
+                    <h3 class="text-md font-black text-slate-800">📋 3. 長照社工審查與物流派送平台</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">前線出車調度核心，支援五大 Lifecycle 狀態流轉切換與個案詳細彈窗。</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100/50 text-slate-500 font-bold text-[11px] border-b border-slate-200">
+                                <th class="p-3">案件序號</th>
+                                <th class="p-3">申請人姓名</th>
+                                <th class="p-3">聯絡電話</th>
+                                <th class="p-3">輔具名稱</th>
+                                <th class="p-3">輔具編號</th>
+                                <th class="p-3">案件流程狀態 (可切換)</th>
+                                <th class="p-3">⏳ 追蹤紀錄 (Timeline 備註)</th>
+                                <th class="p-3 text-center">個案明細頁</th>
+                                <th class="p-3 text-right pr-6">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-xs text-slate-600 divide-y divide-slate-100" id="body-logi">
+                            <tr class="logi-data-row" data-status="可借用" data-overdue="false">
+                                <td class="p-3 font-mono text-slate-400">#APP-20260001</td>
+                                <td class="p-3"><input type="text" id="l-name-1" class="edit-input font-bold w-20" value="王小明"></td>
+                                <td class="p-3"><input type="text" id="l-phone-1" class="edit-input font-mono w-28" value="0912345678"></td>
+                                <td class="p-3 font-bold text-slate-800">日製高穩固雙層助行器</td>
+                                <td class="p-3 font-mono text-slate-500">AT-20260001</td>
+                                <td class="p-3">
+                                    <select id="l-status-1" class="edit-input bg-white text-emerald-700" onchange="changeLogiStatus('1', this.value)">
+                                        <option>待社工致電核對身分</option><option>審查中</option><option>物流司機出車派送中</option><option>使用中</option><option selected>✓ 已歸還結案</option>
+                                    </select>
+                                </td>
+                                <td class="p-3 font-mono text-[11px] text-slate-500"><div id="logi-timeline-1">2026-06-01 由【志工簽收】已歸還，二次高壓清消完成</div></td>
+                                <td class="p-3 text-center">
+                                    <button onclick="open個案詳細頁('王小明', '0912345678', 'AT-20260001 日製高穩固雙層助行器', '低收入戶資格，短期借用復健', '2026-06-01', '2026-06-06', '林社工', '李司機')" class="text-teal-700 font-bold hover:underline"><i class="bi bi-search"></i> 點選進入詳細頁</button>
+                                </td>
+                                <td class="p-3 text-right pr-6"><button onclick="saveLogiRow('1')" class="btn btn-xs btn-indigo font-bold text-[11px]">儲存紀錄</button></td>
+                            </tr>
+
+                            <tr class="logi-data-row bg-red-50/70" data-status="逾期未歸還" data-overdue="true">
+                                <td class="p-3 font-mono font-bold text-red-600">#APP-20260002</td>
+                                <td class="p-3 bg-red-50/70"><input type="text" id="l-name-2" class="edit-input font-bold text-red-700 w-20" value="李小華"></td>
+                                <td class="p-3 bg-red-50/70"><input type="text" id="l-phone-2" class="edit-input font-mono text-red-700 w-28" value="0988777666"></td>
+                                <td class="p-3 font-bold text-red-800">台灣精品三馬達電動照顧床</td>
+                                <td class="p-3 font-mono text-red-600 font-bold">AT-20260002</td>
+                                <td class="p-3">
+                                    <select id="l-status-2" class="edit-input bg-red-100 text-red-700 font-black animate-pulse" onchange="changeLogiStatus('2', this.value)">
+                                        <option selected>⚠️ 逾期未歸還（警示狀態）</option>
+                                        <option>物流司機出車派送中</option><option>使用中</option><option>已歸還結案</option>
+                                    </select>
+                                </td>
+                                <td class="p-3 font-mono text-[11px] text-red-600"><div id="logi-timeline-2">⚠️ 2026-06-01 已超時！長照督導已發送存證簡訊</div></td>
+                                <td class="p-3 text-center">
+                                    <button onclick="open個案詳細頁('李小華', '0988777666', 'AT-20260002 三馬達電動照顧床', '醫生診斷書：全癱家屬，中期借用', '2026-05-15', '2026-06-01', '張社工', '黃物流')" class="text-red-700 font-bold hover:underline"><i class="bi bi-search"></i> 點選進入詳細頁</button>
+                                </td>
+                                <td class="p-3 text-right pr-6"><button onclick="saveLogiRow('2')" class="btn btn-xs btn-danger font-bold text-[11px]">儲存紀錄</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- ==================== 【八、操作紀錄系統（Audit Log）】 ==================== -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" id="sec-audit">
+                <div class="p-4 bg-slate-800 text-white flex justify-between items-center">
+                    <div>
+                        <h3 class="text-sm font-black flex items-center gap-2"><i class="bi bi-shield-lock-fill text-warning"></i> 4. 操作紀錄系統 (Audit Log)</h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">即時追蹤全系統任何狀態變更、資料修改之前後差異，防範責任釐清漏失。</p>
+                    </div>
+                </div>
+                <div class="p-0 max-h-64 overflow-y-auto style-scroll">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 font-bold text-[11px] border-b border-slate-200 sticky top-0">
+                                <th class="p-3 w-40">操作時間</th>
+                                <th class="p-3 w-32">操作人 (工作人員)</th>
+                                <th class="p-3 w-32">影響資料 ID</th>
+                                <th class="p-3">操作變更具體內容 (前後差異)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-xs text-slate-600 divide-y divide-slate-100 font-mono" id="audit-log-rows">
+                            <tr>
+                                <td class="p-3">2026-06-06 17:35:10</td>
+                                <td class="p-3 text-slate-900 font-bold">系統自動總機</td>
+                                <td class="p-3 text-blue-600">#AT-20260002</td>
+                                <td class="p-3"><span class="text-red-600 bg-red-50 px-2 py-0.5 rounded font-bold">【狀態自動判定變更】 預計歸還日到期 ➔ 變更為「⚠️ 逾期未歸還」</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 個案獨立完整報告大視窗 (Modal) -->
+    <div id="caseModal" class="fixed inset-0 bg-black/60 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-slate-200">
+            <div class="bg-slate-900 text-white p-4 font-black text-xs flex justify-between items-center">
+                <span>📋 享輔・再相見 | 輔具中心借還完整歷史個案履歷書</span>
+                <button onclick="closeModal()" class="text-lg font-bold opacity-70 hover:opacity-100">✕</button>
+            </div>
+            <div class="p-6 space-y-4 text-xs text-slate-700">
+                <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3 rounded-xl border">
+                    <div><span class="text-slate-400 font-bold">申請人姓名：</span> <span id="m-name" class="font-bold text-slate-900 text-sm"></span></div>
+                    <div><span class="text-slate-400 font-bold">聯絡電話：</span> <span id="m-phone" class="font-mono text-slate-900 text-sm"></span></div>
+                </div>
+                <div class="space-y-2 border-b pb-3">
+                    <div><span class="text-slate-400 font-bold">標的媒合輔具：</span> <span id="m-item" class="font-black text-teal-800"></span></div>
+                    <div><span class="text-slate-400 font-bold">家屬借用需求備註：</span> <span id="m-demand" class="font-medium text-slate-800"></span></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px] bg-amber-50/50 p-3 rounded-xl border border-amber-100">
+                    <div>📅 <span class="text-slate-500">借出日期：</span><span id="m-bdate" class="font-mono fw-bold"></span></div>
+                    <div>📅 <span class="text-slate-500">預計歸還：</span><span id="m-rdate" class="font-mono fw-bold text-danger"></span></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-500 font-medium">
+                    <div>👤 案件經手社工：<span id="m-sworker" class="text-slate-800 font-bold"></span></div>
+                    <div>👤 出車派送物流：<span id="m-logi" class="text-slate-800 font-bold"></span></div>
+                </div>
+            </div>
+            <div class="bg-slate-50 p-3 text-right border-t">
+                <button onclick="closeModal()" class="bg-slate-800 text-white font-bold px-4 py-2 rounded-xl text-xs">關閉個案履歷</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 整合控制前端大腦腳本 -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function clickStatCard(statusName) {
+            document.getElementById('table-search').value = ""; 
+            document.getElementById('select-filter-status').value = statusName;
+            executeTableFilter();
+            document.getElementById('sec-inv').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('nav-location').innerText = `篩選控制大廳 ➔ 【${statusName}】`;
+        }
+
+        function executeTableFilter() {
+            const query = document.getElementById('table-search').value.toLowerCase().trim();
+            const filterStatus = document.getElementById('select-filter-status').value;
+            
+            const invRows = document.getElementsByClassName('inv-data-row');
+            for (let row of invRows) {
+                const text = row.innerText.toLowerCase();
+                const status = row.getAttribute('data-status');
+                const isOverdue = row.getAttribute('data-overdue') === 'true';
+                let matchStatus = (filterStatus === "全部") || (status === filterStatus);
+                if (filterStatus === "逾期未歸還") matchStatus = isOverdue;
+                row.classList.toggle('d-none', !text.includes(query) || !matchStatus);
+            }
+
+            const logiRows = document.getElementsByClassName('logi-data-row');
+            for (let row of logiRows) {
+                const text = row.innerText.toLowerCase();
+                const status = row.getAttribute('data-status');
+                const isOverdue = row.getAttribute('data-overdue') === 'true';
+                let matchStatus = (filterStatus === "全部") || (status === filterStatus);
+                if (filterStatus === "逾期未歸還") matchStatus = isOverdue;
+                row.classList.toggle('d-none', !text.includes(query) || !matchStatus);
+            }
+        }
+
+        function resetGlobalFilter() {
+            document.getElementById('table-search').value = "";
+            document.getElementById('select-filter-status').value = "全部";
+            executeTableFilter();
+            document.getElementById('nav-location').innerText = "控制台首頁總覽";
+        }
+
+        function toggleInvRowBorrowFields(id, value) {
+            const bcode = document.getElementById(`i-bcode-${id}`);
+            const bname = document.getElementById(`i-bname-${id}`);
+            const bphone = document.getElementById(`i-bphone-${id}`);
+            
+            if(value === "已借出") {
+                bcode.disabled = false; bcode.style.opacity = "1"; bcode.value = "#USR-";
+                bname.disabled = false; bname.style.opacity = "1"; bname.value = "";
+                bphone.disabled = false; bphone.style.opacity = "1"; bphone.value = "";
+            } else {
+                bcode.disabled = true; bcode.style.opacity = "0.5"; bcode.value = "--";
+                bname.disabled = true; bname.style.opacity = "0.5"; bname.value = "--";
+                bphone.disabled = true; bphone.style.opacity = "0.5"; bphone.value = "--";
+            }
+        }
+
+        function insertAuditRow(operator, targetId, detail) {
+            const now = new Date();
+            const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+            const tbody = document.getElementById('audit-log-rows');
+            const tr = document.createElement('tr');
+            tr.className = "bg-amber-50/60 font-bold";
+            tr.innerHTML = `<td class="p-3">${timeStr}</td><td class="p-3 text-teal-800">${operator}</td><td class="p-3 text-blue-600">${targetId}</td><td class="p-3 text-amber-900">${detail}</td>`;
+            tbody.insertBefore(tr, tbody.firstChild);
+        }
+
+        function saveInventoryRow(id, code) {
+            const title = document.getElementById(`i-title-${id}`).value;
+            const status = document.getElementById(`i-status-${id}`).value;
+            const bcode = document.getElementById(`i-bcode-${id}`).value;
+            const bname = document.getElementById(`i-bname-${id}`).value;
+            const now = new Date();
+            const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            
+            document.getElementById(`inv-log-text-${id}`).innerHTML = `<i class="bi bi-clock-history"></i> ${timeStr} 由【長照管理員】編輯變更狀態為 [${status}]`;
+            
+            let auditDetail = `手動修改輔具為 "${title}"，狀態切換至 [${status}]`;
+            if(status === "已借出" && bname !== "--") {
+                auditDetail += `，對接關聯會員編號為 [${bcode} : ${bname}]`;
+            }
+            
+            insertAuditRow('長照管理員', code, auditDetail);
+            alert(`✓ 輔具 ${code} 的管理總表資料已成功儲存！變更軌跡與借用個案已成功記錄。`);
+        }
+
+        // 🌟 註冊會員管理儲存變更 (包含會員編號追蹤)
+        function saveUserRow(id) {
+            const code = document.getElementById(`u-code-${id}`).value;
+            const name = document.getElementById(`u-name-${id}`).value;
+            const role = document.getElementById(`u-role-${id}`).value;
+            const now = new Date();
+            const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            
+            document.getElementById(`user-log-text-${id}`).innerHTML = `<i class="bi bi-clock-history"></i> ${timeStr} 由【系統承辦人】調整權限角色為 [${role}]`;
+            insertAuditRow('系統承辦人', code, `修改會員編號 [${code}] 名稱至 "${name}"，並將系統權限角色更新為 [${role}]`);
+            alert(`✓ 會員編號 ${code} 權限與基本資料調整儲存成功！`);
+        }
+
+        function toggleUserActive(id, value) {
+            const code = document.getElementById(`u-code-${id}`).value;
+            const text = value === "active" ? "重新啟用" : "安全停用";
+            insertAuditRow('系統承辦人', code, `執行帳號權限 [${text}] 狀態變更`);
+            alert(`✓ 會員編號 ${code} 已成功執行 [${text}] 變更。`);
+        }
+
+        function saveLogiRow(id) {
+            const name = document.getElementById(`l-name-${id}`).value;
+            const status = document.getElementById(`l-status-${id}`).value;
+            const now = new Date();
+            const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            document.getElementById(`logi-timeline-${id}`).innerHTML = `✓ ${timeStr} 變更：${status}`;
+            insertAuditRow('前線調度物流組', `#APP-2026000${id}`, `更新長照物流派送狀態為 [${status}]`);
+            alert(`✓ 個案 ${name} 的社工物流追蹤 Timeline 儲存完畢！`);
+        }
+
+        function triggerMockEvent(type) {
+            const wrapper = document.getElementById('toast-wrapper');
+            const box = document.getElementById('notification-box');
+            const badge = document.getElementById('bell-badge');
+            badge.classList.remove('d-none');
+            const toast = document.createElement('div');
+            toast.className = "toast show align-items-center text-white bg-dark border-0 m-2 rounded-2xl shadow-xl";
+            toast.setAttribute("role", "alert");
+            let message = "";
+            let li = document.createElement('li');
+
+            if(type === 'donation') {
+                message = "🔔 【即時長照通知】民眾 [林愛心] 剛才送出了一筆「電動床類」愛心捐贈申請表！";
+                li.innerHTML = `<div class="dropdown-item p-2 bg-charity-teal/10 text-teal-800 rounded-xl mb-1 font-medium">❤️ 捐贈通知：林愛心 於 17:42 送出一筆電動床類捐贈。</div>`;
+            } else {
+                message = "🔔 【即時長照通知】家屬 [張孝順] 提交了輔具 [#AT-20260001] 的借用媒合申請表！";
+                li.innerHTML = `<div class="dropdown-item p-2 bg-indigo-50 text-indigo-800 rounded-xl mb-1 font-medium">📋 借用通知：張孝順 提交了助行器借用需求。</div>`;
+            }
+            toast.innerHTML = `<div class="d-flex"><div class="toast-body font-bold text-xs">${message}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
+            wrapper.appendChild(toast);
+            box.insertBefore(li, box.childNodes[2]);
+            setTimeout(() => { toast.remove(); }, 5000);
+        }
+
+        function clearBadge() { document.getElementById('bell-badge').classList.add('d-none'); }
+
+        function open個案詳細頁(name, phone, item, demand, bdate, rdate, sw, logi) {
+            document.getElementById('m-name').innerText = name;
+            document.getElementById('m-phone').innerText = phone;
+            document.getElementById('m-item').innerText = item;
+            document.getElementById('m-demand').innerText = demand;
+            document.getElementById('m-bdate').innerText = bdate;
+            document.getElementById('m-rdate').innerText = rdate;
+            document.getElementById('m-sworker').innerText = sw;
+            document.getElementById('m-logi').innerText = logi;
+            document.getElementById('caseModal').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('caseModal').classList.add('hidden'); }
+        function scrollToSec(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+    </script>
+</body>
+</html>

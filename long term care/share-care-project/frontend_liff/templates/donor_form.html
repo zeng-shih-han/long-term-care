@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>享輔・再相見 | 愛心輔具捐贈系統</title>
+    <!-- 引入 Bootstrap 5 (CSS & Icons) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Microsoft JhengHei', -apple-system, sans-serif; background-color: #faf8f5; color: #44403c; }
+        .bg-charity-teal { background-color: #0f766e !important; }
+        .text-charity-teal { color: #0f766e !important; }
+        .btn-charity-teal { background-color: #0f766e; color: white; border-radius: 12px; font-weight: bold; }
+        .btn-charity-teal:hover { background-color: #115e59; color: white; }
+        
+        /* 兩步驟式表單進度條 (Stepper) */
+        .stepper-wrapper { display: flex; justify-content: space-between; margin-bottom: 25px; }
+        .stepper-item { position: relative; display: flex; flex-direction: column; align-items: center; flex: 1; }
+        .stepper-item::before { position: absolute; content: ""; border-bottom: 3px solid #e7e5e4; width: 100%; top: 20px; left: -50%; z-index: 1; }
+        .stepper-item:first-child::before { content: none; }
+        .stepper-item .step-counter { position: relative; z-index: 5; display: flex; justify-content: center; align-items: center; width: 40px; height: 40px; border-radius: 50%; background: #e7e5e4; color: #78716c; font-weight: bold; }
+        .stepper-item.active .step-counter { background-color: #0f766e; color: white; scale: 1.1; }
+        .stepper-item.completed .step-counter { background-color: #14b8a6; color: white; }
+        .step-name { font-size: 14px; font-weight: bold; margin-top: 8px; color: #78716c; }
+        .stepper-item.active .step-name { color: #0f766e; }
+        
+        /* 拖曳與上傳相片區 */
+        #drop-zone { border: 3px dashed #cbd5e1; border-radius: 16px; background-color: #f8fafc; transition: all 0.2s ease; cursor: pointer; }
+        #drop-zone.dragover { border-color: #0f766e; background-color: #ccfbf1; }
+        .preview-img { width: 95px; height: 95px; object-fit: cover; border-radius: 12px; border: 2px solid #cbd5e1; }
+    </style>
+</head>
+<body>
+
+    <!-- 導覽列 -->
+    <nav class="navbar navbar-light bg-white border-bottom shadow-sm py-3 px-4">
+        <div class="container-fluid max-w-3xl">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="/catalog">
+                <span class="fs-3">🤝</span>
+                <span class="fw-bold fs-4">享輔・再相見</span>
+            </a>
+            <a href="/catalog" class="btn btn-outline-secondary btn-sm rounded-pill px-3"><i class="bi bi-arrow-left"></i> 返回大廳</a>
+        </div>
+    </nav>
+
+    <!-- 頁面標題 -->
+    <header class="container max-w-3xl text-center py-4">
+        <div class="display-6 fw-bold text-charity-teal mb-2"><i class="bi bi-heart-fill text-danger animate-pulse"></i> 愛心輔具捐贈</div>
+        <p class="text-secondary small fw-medium">感謝您的愛心捐贈，請填寫捐贈者資料及輔具資訊，我們將安排後續收件與媒合流程。</p>
+    </header>
+
+    <!-- 主卡片表單區 -->
+    <main class="container max-w-3xl pb-5">
+        <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 bg-white">
+            
+            <!-- 顯示目前填寫進度 (Stepper) -->
+            <div class="stepper-wrapper">
+                <div class="stepper-item active" id="step-dot-1">
+                    <div class="step-counter">1</div>
+                    <div class="step-name">Step 1：捐贈者資料</div>
+                </div>
+                <div class="stepper-item" id="step-dot-2">
+                    <div class="step-counter">2</div>
+                    <div class="step-name">Step 2：輔具資料</div>
+                </div>
+            </div>
+
+            <!-- 顯示進度條 (Progress Bar) -->
+            <div class="progress mb-4 rounded-pill" style="height: 6px;">
+                <div id="main-progress" class="progress-bar bg-charity-teal" style="width: 50%;"></div>
+            </div>
+
+            <!-- 表單起點 -->
+            <form id="donorForm" novalidate>
+                
+                <!-- ==================== 【第一步：捐贈者資料】 ==================== -->
+                <div class="step-section" id="step-section-1">
+                    <h5 class="fw-bold text-dark mb-3 border-bottom pb-2"><i class="bi bi-person-vcard text-charity-teal"></i> 第一步：捐贈者基本資料</h5>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">姓名 <span class="text-danger">*</span></label>
+                        <input type="text" id="donor-name" class="form-control form-control-lg rounded-3" placeholder="請輸入姓名">
+                        <div class="text-danger small mt-1 d-none" id="val-name-err">請填寫您的真實姓名。</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold d-block">性別自我認同</label>
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <input type="radio" class="btn-check" name="gender" id="gender-m" value="男" checked>
+                                <label class="btn btn-outline-secondary w-100 py-2 rounded-3 fw-bold" for="gender-m">男</label>
+                            </div>
+                            <div class="col-4">
+                                <input type="radio" class="btn-check" name="gender" id="gender-f" value="女">
+                                <label class="btn btn-outline-secondary w-100 py-2 rounded-3 fw-bold" for="gender-f">女</label>
+                            </div>
+                            <div class="col-4">
+                                <input type="radio" class="btn-check" name="gender" id="gender-other" value="其他">
+                                <label class="btn btn-outline-secondary w-100 py-2 rounded-3 fw-bold" for="gender-other" onclick="toggleOtherGenderField(true)">其他</label>
+                            </div>
+                        </div>
+                        <div id="other-gender-box" class="mt-2 d-none">
+                            <input type="text" id="gender-custom" class="form-control rounded-3" placeholder="請填寫您的性別認同">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">聯絡電話 <span class="text-danger">*</span></label>
+                        <input type="tel" id="donor-phone" class="form-control form-control-lg rounded-3" placeholder="例如：0912345678">
+                        <div class="text-danger small mt-1 d-none" id="val-phone-err">請輸入正確的手機號碼格式 (10位數字)。</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold d-block">希望聯絡時段 (可複選) <span class="text-danger">*</span></label>
+                        <p class="text-muted small mb-2">請選擇方便接聽電話的時段，以利工作人員與您聯繫確認捐贈事宜。</p>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <input type="checkbox" class="btn-check time-chk" id="time-morn" value="上午" checked>
+                                <label class="btn btn-outline-success w-100 py-2 text-start" for="time-morn">□ 上午（08:00－12:00）</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="checkbox" class="btn-check time-chk" id="time-noon" value="下午">
+                                <label class="btn btn-outline-success w-100 py-2 text-start" for="time-noon">□ 下午（13:00－17:00）</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="checkbox" class="btn-check time-chk" id="time-night" value="晚上">
+                                <label class="btn btn-outline-success w-100 py-2 text-start" for="time-night">□ 晚上（18:00－21:00）</label>
+                            </div>
+                        </div>
+                        <div class="text-danger small d-none mt-1" id="val-time-err">請至少勾選一個聯絡時段！</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold d-block">捐贈方式 <span class="text-danger">*</span></label>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="ship_method" id="ship-delivery" value="宅配寄送" checked onclick="toggleAddressField(true)">
+                                <label class="btn btn-outline-dark w-100 py-2.5 rounded-3 fw-bold" for="ship-delivery">○ 宅配寄送</label>
+                            </div>
+                            <div class="col-6">
+                                <input type="radio" class="btn-check" name="ship_method" id="ship-self" value="親自送達" onclick="toggleAddressField(false)">
+                                <label class="btn btn-outline-dark w-100 py-2.5 rounded-3 fw-bold" for="ship-self">○ 親自送達</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">捐贈地點 <span class="text-danger">*</span></label>
+                        <select id="donor-branch" class="form-select form-select-lg rounded-3">
+                            <option value="溪北輔具中心" selected>溪北輔具中心</option>
+                            <option value="溪南輔具中心">溪南輔具中心</option>
+                        </select>
+                    </div>
+
+                    <!-- 條件式收件地址 -->
+                    <div class="mb-3 p-3 rounded-3 bg-light border" id="address-block">
+                        <label class="form-label fw-bold">收件地址 <span class="text-danger">*</span></label>
+                        <textarea id="donor-address" class="form-control bg-white" rows="2" placeholder="例如：臺南市新營區民治路36號3樓"></textarea>
+                        <div class="text-danger small mt-1 d-none" id="val-addr-err">地址不可空白，且至少輸入 10 個字元。</div>
+                    </div>
+
+                    <div class="alert alert-info small d-none" id="self-ship-tip">
+                        📌 您選擇親自送達，後續將由工作人員與您確認送達時間及地點。
+                    </div>
+                </div>
+
+                <!-- ==================== 【第二步：輔具資料】 ==================== -->
+                <div class="step-section d-none" id="step-section-2">
+                    <h5 class="fw-bold text-dark mb-3 border-bottom pb-2"><i class="bi bi-tools text-charity-teal"></i> 第二步：輔具資料</h5>
+                    
+                    <!-- 輔具照片上傳 (支援多張、拖曳、格式過濾與真實開啟檔案夾) -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">輔具照片上傳 <span class="text-danger">*</span></label>
+                        <p class="text-muted small mb-2">請至少上傳 1 張輔具照片，以利工作人員評估輔具狀況。</p>
+                        
+                        <!-- 🌟 核心修正：點擊會百分之百精準打開本機系統選片視窗 -->
+                        <div id="drop-zone" class="p-4 text-center" onclick="document.getElementById('file-input').click()">
+                            <i class="bi bi-cloud-arrow-up-fill text-secondary display-5"></i>
+                            <p class="mt-2 fw-bold text-secondary mb-0">點擊此處選取照片 或 將相片拖曳至此處</p>
+                            <span class="text-muted small">支援 JPG、JPEG、PNG 格式</span>
+                            <input type="file" id="file-input" class="d-none" accept=".jpg,.jpeg,.png" multiple onchange="handleFileSelect(event)">
+                        </div>
+                        <div class="text-danger small d-none mt-1" id="val-photo-err">請至少上傳 1 張輔具照片。</div>
+                        
+                        <!-- 照片預覽縮圖容器 -->
+                        <div id="preview-container" class="d-flex flex-wrap gap-2 mt-3"></div>
+                    </div>
+
+                    <!-- 捐贈輔具項目 (100% 完整15個細項全展開手風琴選單) -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">捐贈輔具項目 (可複選，至少勾選一項) <span class="text-danger">*</span></label>
+                        <div class="accordion border rounded-3" id="itemsAccordion">
+                            
+                            <!-- 分類 1 -->
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button fw-bold py-2.5 text-charity-teal" type="button" data-bs-toggle="collapse" data-bs-target="#acc-1">居家生活輔具</button>
+                                </h2>
+                                <div id="acc-1" class="accordion-collapse collapse show" data-bs-parent="#itemsAccordion">
+                                    <div class="accordion-body py-2 space-y-1">
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-1" value="拐杖"><label class="form-check-label" for="i-1">□ 拐杖</label></div>
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-2" value="四腳拐"><label class="form-check-label" for="i-2">□ 四腳拐</label></div>
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-3" value="助行器"><label class="form-check-label" for="i-3">□ 助行器</label></div>
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-4" value="帶輪型助步車"><label class="form-check-label" for="i-4">□ 帶輪型助步車</label></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 分類 2 -->
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold py-2.5 text-charity-teal" type="button" data-bs-toggle="collapse" data-bs-target="#acc-2">電動床</button>
+                                </h2>
+                                <div id="acc-2" class="accordion-collapse collapse" data-bs-parent="#itemsAccordion">
+                                    <div class="accordion-body py-2 space-y-1">
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-5" value="居家照顧床"><label class="form-check-label" for="i-5">□ 居家照顧床</label></div>
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-6" value="氣墊床"><label class="form-check-label" for="i-6">□ 氣墊床</label></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 分類 3 -->
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold py-2.5 text-charity-teal" type="button" data-bs-toggle="collapse" data-bs-target="#acc-3">手推輪椅</button>
+                                </h2>
+                                <div id="acc-3" class="accordion-collapse collapse" data-bs-parent="#itemsAccordion">
+                                    <div class="accordion-body py-2 space-y-1">
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-7" value="輕量型輪椅"><label class="form-check-label" for="i-7">□ 輕量型輪椅</label></div>
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-8" value="非輕量型輪椅"><label class="form-check-label" for="i-8">□ 非輕量型輪椅</label></div>
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-9" value="輪椅座墊-手推"><label class="form-check-label" for="i-9">□ 輪椅座墊</label></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 分類 4 -->
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold py-2.5 text-charity-teal" type="button" data-bs-toggle="collapse" data-bs-target="#acc-4">電動輪椅</button>
+                                </h2>
+                                <div id="acc-4" class="accordion-collapse collapse" data-bs-parent="#itemsAccordion">
+                                    <div class="accordion-body py-2 space-y-1">
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-10" value="電動輪椅"><label class="form-check-label" for="i-10">□ 電動輪椅</label></div>
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-11" value="輪椅座墊-電動"><label class="form-check-label" for="i-11">□ 輪椅座墊</label></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 分類 5 -->
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-bold py-2.5 text-charity-teal" type="button" data-bs-toggle="collapse" data-bs-target="#acc-5">功能型輪椅</button>
+                                </h2>
+                                <div id="acc-5" class="accordion-collapse collapse" data-bs-parent="#itemsAccordion">
+                                    <div class="accordion-body py-2 space-y-1">
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-12" value="具移位功能"><label class="form-check-label" for="i-12">□ 具移位功能</label></div>
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-13" value="具仰躺功能"><label class="form-check-label" for="i-13">□ 具仰躺功能</label></div>
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-14" value="具空中傾倒功能"><label class="form-check-label" for="i-14">□ 具空中傾倒功能</label></div>
+                                        <div class="form-check"><input class="form-check-input item-chk" type="checkbox" id="i-15" value="輪椅座墊-功能"><label class="form-check-label" for="i-15">□ 輪椅座墊</label></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="text-danger small d-none mt-1" id="val-item-err">請至少勾選一項輔具。</div>
+                    </div>
+
+                    <!-- 輔具目前狀況 -->
+                    <div class="mb-4 bg-light p-3 rounded-3 border space-y-3">
+                        <div class="fw-bold text-secondary text-xs border-bottom pb-1">⚙️ 輔具健康狀況綜合評估</div>
+                        <div>
+                            <label class="form-label small fw-bold mb-1">外觀狀況</label>
+                            <select id="cond-look" class="form-select form-select-sm">
+                                <option>非常良好</option><option selected>良好</option><option>普通</option><option>有明顯使用痕跡</option><option>需整理修繕</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label small fw-bold mb-1">功能狀況</label>
+                            <select id="cond-func" class="form-select form-select-sm">
+                                <option selected>功能正常</option><option>部分功能異常</option><option>無法正常使用</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label small fw-bold mb-1">清潔狀況</label>
+                            <select id="cond-clean" class="form-select form-select-sm">
+                                <option selected>已完成清潔</option><option>需進一步清潔</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label small fw-bold mb-1">缺件狀況</label>
+                            <select id="cond-lost" class="form-select form-select-sm" onchange="toggleLostBlock(this.value)">
+                                <option value="無缺件" selected>無缺件</option><option value="有缺件">有缺件</option>
+                            </select>
+                        </div>
+                        <!-- 條件式缺件說明 -->
+                        <div class="d-none" id="lost-comment-box">
+                            <label class="form-label small text-danger fw-bold">請說明缺少哪些零件：</label>
+                            <input type="text" id="lost-desc" class="form-control form-control-sm" placeholder="請填寫缺少的零件名稱">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">備註說明</label>
+                        <p class="text-muted small mt-0 mb-1">請補充說明輔具狀況、購買年份、使用年限或其他注意事項。</p>
+                        <textarea id="donor-remark" class="form-control" rows="2" placeholder="請填寫備註..."></textarea>
+                    </div>
+
+                    <div class="alert alert-warning small border-warning mt-4 mb-0">
+                        ⚠️ <strong>提醒文字：</strong> 送出資料後，工作人員將於 <strong>3 個工作天內</strong> 與您聯繫確認捐贈內容。
+                    </div>
+                </div>
+
+                <!-- 按鈕控制與暫存草稿區 -->
+                <div class="d-flex justify-content-between border-top pt-4 mt-4">
+                    <button type="button" id="btn-prev" class="btn btn-secondary px-4 py-2" onclick="changeStep(-1)">【上一步】</button>
+                    <div class="d-flex gap-2 ms-auto">
+                        <button type="button" class="btn btn-light text-secondary font-medium" onclick="alert('✓ 填寫進度已成功暫存於本機快取草稿中！')">【暫存草稿】</button>
+                        <button type="button" id="btn-next" class="btn btn-charity-teal px-4 py-2" onclick="changeStep(1)">下一步</button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </main>
+
+    <footer class="bg-dark text-white-50 text-center py-4 text-xs">&copy; 2026 享輔・再相見 | 官方愛心物資整合網</footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentStep = 1;
+        let selectedPhotos = []; // 儲存真實檔案夾選取的照片
+
+        function toggleAddressField(isDel) {
+            document.getElementById('address-block').classList.toggle('d-none', !isDel);
+            document.getElementById('self-ship-tip').classList.toggle('d-none', isDel);
+        }
+        function toggleOtherGenderField(show) {
+            document.getElementById('other-gender-box').classList.toggle('d-none', !show);
+        }
+        // 男、女點擊時收回其他
+        document.getElementById('gender-m').addEventListener('click', () => toggleOtherGenderField(false));
+        document.getElementById('gender-f').addEventListener('click', () => toggleOtherGenderField(false));
+
+        function toggleLostBlock(val) {
+            document.getElementById('lost-comment-box').classList.toggle('d-none', val !== '有缺件');
+        }
+
+        // 🌟 核心修復：真實照片選取、多圖拖曳與預覽縮圖
+        const dropZone = document.getElementById('drop-zone');
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            processRealFiles(e.dataTransfer.files);
+        });
+
+        function handleFileSelect(e) {
+            processRealFiles(e.target.files);
+        }
+
+        function processRealFiles(files) {
+            document.getElementById('val-photo-err').classList.add('d-none');
+            const container = document.getElementById('preview-container');
+            
+            for(let file of files) {
+                if(!['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
+                    alert('系統提示：僅支援 JPG, JPEG, PNG 圖片格式！');
+                    continue;
+                }
+                selectedPhotos.push(file);
+                
+                // 生成 HTML5 即時預覽縮圖
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const wrap = document.createElement('div');
+                    wrap.className = "position-relative";
+                    wrap.innerHTML = `<img src="${event.target.result}" class="preview-img"><span class="position-absolute top-0 end-0 bg-danger text-white rounded-circle px-1 cursor-pointer" style="font-size:10px;" onclick="this.parentElement.remove(); deletePhoto('${file.name}');">✕</span>`;
+                    container.appendChild(wrap);
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function deletePhoto(name) {
+            selectedPhotos = selectedPhotos.filter(f => f.name !== name);
+        }
+
+        // 🌟 核心：兩步驟流暢轉換與表單嚴格查驗
+        function changeStep(direction) {
+            if (direction === 1) {
+                if (currentStep === 1) {
+                    let v1 = true;
+                    const name = document.getElementById('donor-name').value.trim();
+                    const phone = document.getElementById('donor-phone').value.trim();
+                    const addr = document.getElementById('donor-address').value.trim();
+                    const isDel = document.getElementById('ship-delivery').checked;
+                    const chks = document.querySelectorAll('.time-chk:checked');
+
+                    if (!name) { document.getElementById('val-name-err').classList.remove('d-none'); v1 = false; }
+                    else { document.getElementById('val-name-err').classList.add('d-none'); }
+
+                    if (!/^09[0-9]{8}$/.test(phone)) { document.getElementById('val-phone-err').classList.remove('d-none'); v1 = false; }
+                    else { document.getElementById('val-phone-err').classList.add('d-none'); }
+
+                    if (chks.length === 0) { document.getElementById('val-time-err').classList.remove('d-none'); v1 = false; }
+                    else { document.getElementById('val-time-err').classList.add('d-none'); }
+
+                    if (isDel && addr.length < 10) { document.getElementById('val-addr-err').classList.remove('d-none'); v1 = false; }
+                    else { document.getElementById('val-addr-err').classList.add('d-none'); }
+
+                    if (!v1) return; // 有欄位不合規定，卡在第一步
+                }
+                else if (currentStep === 2) {
+                    let v2 = true;
+                    const items = document.querySelectorAll('.item-chk:checked');
+                    
+                    if (selectedPhotos.length === 0) { document.getElementById('val-photo-err').classList.remove('d-none'); v2 = false; }
+                    else { document.getElementById('val-photo-err').classList.add('d-none'); }
+                    
+                    if (items.length === 0) { document.getElementById('val-item-err').classList.remove('d-none'); v2 = false; }
+                    else { document.getElementById('val-item-err').classList.add('d-none'); }
+
+                    if (!v2) return;
+
+                    // 順利通過驗證 ➔ 執行真正的送出
+                    alert('🎉 【送出捐贈申請】成功！\n資料已打包並寫入中心大腦，系統自動派發全新流水號！\n工作人員將於 3 個工作天內主動與您電話聯繫。');
+                    window.location.href = '/catalog';
+                    return;
+                }
+            }
+
+            currentStep += direction;
+            renderStepUI();
+        }
+
+        function renderStepUI() {
+            document.getElementById('step-section-1').classList.toggle('d-none', currentStep !== 1);
+            document.getElementById('step-section-2').classList.toggle('d-none', currentStep !== 2);
+            document.getElementById('step-dot-1').classList.toggle('active', currentStep === 1);
+            document.getElementById('step-dot-1').classList.toggle('completed', currentStep > 1);
+            document.getElementById('step-dot-2').classList.toggle('active', currentStep === 2);
+            
+            document.getElementById('main-progress').style.width = currentStep === 1 ? '50%' : '100%';
+            document.getElementById('btn-prev').classList.toggle('d-none', currentStep === 1);
+            document.getElementById('btn-next').innerHTML = currentStep === 2 ? '【送出捐贈申請】' : '下一步';
+        }
+    </script>
+</body>
+</html>

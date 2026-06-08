@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>享輔・再相見 | 官方網站註冊系統</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body { font-family: 'Microsoft JhengHei', sans-serif; background-color: #faf8f5; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <nav class="bg-white border-b border-stone-200 px-8 py-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-3">
+            <span class="text-3xl">🤝</span>
+            <span class="text-2xl font-bold text-stone-800 tracking-wider">享輔・再相見</span>
+            <span class="text-sm bg-teal-50 text-teal-700 border border-teal-200 px-2 py-0.5 rounded font-bold">永續輔具循環平台</span>
+        </div>
+        <div class="flex gap-4">
+            <a href="/login" class="bg-teal-700 text-white font-bold px-5 py-2 rounded-xl text-md hover:bg-teal-800 transition-colors">立即前往登入</a>
+        </div>
+    </nav>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 px-6 py-12 items-center">
+        <div class="md:col-span-5 space-y-6">
+            <h2 class="text-4xl font-extrabold text-stone-800 leading-tight">讓閒置的輔具，<br>成為另一個家庭的祝福。</h2>
+            <p class="text-xl text-stone-600 leading-relaxed">
+                專為長照家庭、高齡長輩打造的輔具循環媒合網站。填寫真實聯絡信箱並通過免費驗證，即可開通您的網站帳號。
+            </p>
+        </div>
+
+        <div class="md:col-span-7 bg-white p-8 rounded-2xl shadow-lg border border-stone-200">
+            <h3 class="text-2xl font-bold text-stone-800 mb-6 flex items-center gap-2">👤 建立網站會員帳號</h3>
+            
+            <form action="/api/register" method="POST" onsubmit="return checkFinalVerification()" class="space-y-4">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-md font-bold text-stone-600 mb-1">真實姓名</label>
+                        <input type="text" name="full_name" placeholder="王小明" class="w-full p-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-teal-500 text-md bg-stone-50/50" required>
+                    </div>
+                    <div>
+                        <label class="block text-md font-bold text-stone-600 mb-1">註冊帳號 (字數格式不拘)</label>
+                        <div class="relative flex items-center">
+                            <input type="text" id="reg-username" name="username" onblur="checkUsernameDuplicate()" placeholder="請設定自訂登入帳號" class="w-full p-3 pr-24 border border-stone-300 rounded-xl focus:ring-2 focus:ring-teal-500 text-md bg-stone-50/50" required>
+                            <span id="username-badge" class="absolute right-3 text-sm font-bold hidden"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-md font-bold text-stone-600 mb-1">註冊身分類別</label>
+                    <select name="role" class="w-full p-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-teal-500 text-md bg-white">
+                        <option value="user">一般民眾 / 家屬 (欲借用或捐贈輔具)</option>
+                        <option value="social_worker">長照人員 / 審查社工 (管理後台控制台權限)</option>
+                        <option value="technician">維修技師 / 清消志工 (維修整備工作台權限)</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-md font-bold text-stone-600 mb-1">設定登入密碼</label>
+                        <input type="password" name="password" minlength="6" placeholder="密碼至少 6 位數" class="w-full p-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-teal-500 text-md bg-stone-50/50" required>
+                    </div>
+                    <div>
+                        <label class="block text-md font-bold text-stone-600 mb-1">再次輸入確認密碼</label>
+                        <input type="password" name="confirm_password" minlength="6" placeholder="請再次輸入密碼" class="w-full p-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-teal-500 text-md bg-stone-50/50" required>
+                    </div>
+                </div>
+                
+                <div class="bg-stone-50 p-5 rounded-xl border border-stone-200 space-y-4">
+                    <div>
+                        <label class="block text-md font-bold text-stone-700 mb-1">📧 電子郵件信箱</label>
+                        <div class="flex gap-2">
+                            <input type="email" id="user-email" name="email" placeholder="care@example.com" class="flex-1 p-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-teal-500 text-md bg-white" required>
+                            <button type="button" id="btn-send" onclick="triggerRealEmailSend()" class="bg-teal-700 hover:bg-teal-800 text-white font-bold px-4 rounded-xl text-sm transition-colors shadow whitespace-nowrap">
+                                獲獲取郵件驗證碼
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-md font-bold text-stone-700 mb-1">🔐 信箱驗證碼</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="email-code" name="email_code" pattern="[0-9]{4}" placeholder="請輸入真實信箱中的 4 位驗證碼" class="flex-1 p-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-teal-500 text-md bg-white" required>
+                            <button type="button" id="btn-verify" onclick="verifyCodeOnPlace()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-6 rounded-xl text-sm transition-colors shadow whitespace-nowrap">
+                                確認核對 ✓
+                            </button>
+                        </div>
+                        <p class="text-xs text-stone-400 mt-2">※ 請在填完收到的 4 位數後，先點擊右側的【確認核對】，通過後再點擊下方提交註冊。</p>
+                    </div>
+                </div>
+
+
+                <label class="flex items-start text-sm text-stone-500 pt-2">
+                    <input type="checkbox" class="mt-1 mr-2" required checked>
+                    <span>我同意「享輔・再相見」平台之隱私權保護政策，並保證填寫之個資皆真實無誤。</span>
+                </label>
+
+                <button type="submit" class="w-full bg-teal-700 text-white py-4 rounded-xl text-xl font-bold shadow-md hover:bg-teal-800 transition-colors mt-2">
+                    🚀 驗證信箱並註冊新帳號
+                </button>
+            </form>
+
+            <div class="text-center mt-4 pt-4 border-t border-stone-100 text-sm text-stone-500">
+                已經有帳號了？ <a href="/login" class="text-teal-700 font-bold underline">立即前往登入 ➔</a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-stone-800 text-stone-400 text-center py-4 text-sm">
+        &copy; 2026 享輔・再相見 | 官方網站。
+    </footer>
+
+    <script>
+        let isEmailVerified = false;
+        let isUsernameValid = false;
+
+        // 🌟 1. 即時向實體資料庫查詢帳號重複，滑鼠移開秒殺判定
+        async function checkUsernameDuplicate() {
+            const usernameInput = document.getElementById('reg-username').value.trim();
+            const badge = document.getElementById('username-badge');
+            
+            if (!usernameInput) {
+                badge.classList.add('hidden');
+                isUsernameValid = false;
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/check-username?username=${encodeURIComponent(usernameInput)}`);
+                const result = await response.json();
+                
+                if (result.available === true) {
+                    isUsernameValid = true;
+                    badge.innerText = "✓ 帳號可用";
+                    badge.className = "absolute right-3 text-sm font-bold text-emerald-600";
+                    badge.classList.remove('hidden');
+                } else {
+                    isUsernameValid = false;
+                    badge.innerText = "❌ 已被佔用";
+                    badge.className = "absolute right-3 text-sm font-bold text-red-600";
+                    badge.classList.remove('hidden');
+                    
+                    alert(`【⚠️ 帳號重複提示】\\n很抱歉！「 ${usernameInput} 」這個註冊帳號已經被其他人註冊過了。\\n請更換別的字串或名字！`);
+                    document.getElementById('reg-username').value = ""; 
+                    badge.classList.add('hidden');
+                }
+            } catch (error) {
+                console.error("查重連線異常:", error);
+            }
+        }
+
+        // 🌟 2. 連向真實寄信 API 的非同步水管
+        async function triggerRealEmailSend() {
+            const emailInput = document.getElementById('user-email').value;
+            if (!emailInput || !emailInput.includes('@')) {
+                alert('【提示】請先填寫正確的電子郵件信箱，再點擊按鈕！');
+                return;
+            }
+            alert('正在透過雲端加密總機寄出驗證信...請稍候 1-2 秒...');
+            const formData = new FormData();
+            formData.append('email', emailInput);
+            try {
+                const response = await fetch('/api/send-email', { method: 'POST', body: formData });
+                if (response.ok) {
+                    alert('【🎉 郵件發送成功】\\n安全驗證碼信件已正式寄至：' + emailInput + '\\n\\n請立刻開箱查收並填入下方欄位！');
+                } else {
+                    const result = await response.json();
+                    alert('【❌ 發送失敗】\\n原因: ' + result.detail);
+                }
+            } catch (error) {
+                alert('【❌ 連線失敗】發信水管異常，請檢查後端密碼設定！');
+            }
+        }
+
+        // 🌟 3. 原地確認核對按鈕的點擊事件 (使用雙斜線 // 註解，消滅按鈕無反應當機)
+        async function verifyCodeOnPlace() {
+            const emailInput = document.getElementById('user-email').value;
+            const codeInput = document.getElementById('email-code').value;
+            if (!emailInput || !codeInput) {
+                alert('【提示】請先輸入電子郵件與收到的 4 位數驗證碼！');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('email', emailInput);
+            formData.append('code', codeInput);
+
+            try {
+                const response = await fetch('/api/verify-code', { method: 'POST', body: formData });
+                const result = await response.json();
+                
+                if (response.ok && result.status === "verified") {
+                    isEmailVerified = true;
+                    const btn = document.getElementById('btn-verify');
+                    btn.innerText = "✓ 驗證通過";
+                    btn.className = "bg-emerald-600 text-white font-bold px-6 rounded-xl text-sm shadow whitespace-nowrap cursor-not-allowed";
+                    btn.disabled = true;
+                    
+                    document.getElementById('user-email').readOnly = true;
+                    document.getElementById('email-code').readOnly = true;
+                    alert('【✓ 驗證成功】您的信箱身分已確認，現在可以點選最下方的按鈕完成註冊登記了！');
+                } else {
+                    alert('【❌ 驗證失敗】驗證碼輸入錯誤！請仔細比對信件內文。');
+                }
+            } catch (error) {
+                alert('【❌ 連線失敗】無法與後端完成比對。');
+            }
+        }
+
+        // 🌟 4. 最終提交守門員
+        function checkFinalVerification() {
+            if (!isUsernameValid) {
+                alert('【請注意】您的註冊帳號重複或尚未填寫！請設定一組可用的帳號。');
+                return false;
+            }
+            if (!isEmailVerified) {
+                alert('【請注意】您尚未完成電子郵件安全核對！請先輸入驗證碼並點擊右側的【確認核對】按鈕。');
+                return false;
+            }
+            return true;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8"><title>輔具借用申請系統</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .step-dot { width: 35px; height: 35px; border-radius: 50%; background: #e7e5e4; display: flex; align-items: center; justify-content: center; font-weight: bold; margin: auto; }
+        .active .step-dot { background-color: #0f766e; color: white; }
+    </style>
+</head>
+<body class="bg-stone-50 p-4">
+    <div class="max-w-2xl mx-auto bg-white p-6 rounded-3xl shadow border">
+        
+        <div class="d-flex justify-content-between text-center mb-4 text-xs font-bold">
+            <div id="dot-1" class="flex-1 active"><div class="step-dot">1</div>Step 1：個資填寫</div>
+            <div id="dot-2" class="flex-1"><div class="step-dot">2</div>Step 2：需求選擇</div>
+            <div id="dot-3" class="flex-1"><div class="step-dot">3</div>Step 3：核對送出</div>
+        </div>
+
+        <!-- 🌟 將表單加上對應欄位的 name 屬性，確保能安全送入資料庫 -->
+        <form action="/api/submit-application" method="POST" id="appForm">
+            <input type="hidden" name="item_id" value="{{ item_id }}">
+
+            <!-- Step 1 -->
+            <div id="sec-1" class="step-section space-y-3">
+                <h5 class="font-black text-sm text-teal-800 border-b pb-2">📋 Step 1：申請人基本個資</h5>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <!-- 🌟 將這個欄位與後端欄位死死綁定 -->
+                    <div><label class="font-bold">姓名 *</label><input type="text" name="borrower_name" id="f-name" class="form-control form-control-sm" value="曾小涵"></div>
+                    <div><label class="font-bold">性別 *</label><select class="form-select form-select-sm"><option>女</option><option>男</option></select></div>
+                    <div><label class="font-bold">出生日期 *</label><input type="date" value="1995-08-20" class="form-control form-control-sm"></div>
+                    <div><label class="font-bold">身分證字號 *</label><input type="text" id="f-idcard" value="F226789123" class="form-control form-control-sm"></div>
+                    <div><label class="font-bold">聯絡電話 *</label><input type="tel" id="f-phone" value="0911555666" class="form-control form-control-sm"></div>
+                    <div><label class="font-bold">Email *</label><input type="email" id="f-email" value="han@gmail.com" class="form-control form-control-sm"></div>
+                    <div class="col-span-2"><label class="font-bold">戶籍地址 *</label><input type="text" id="f-addr1" value="宜蘭市羅東鎮公正路50號" class="form-control form-control-sm"></div>
+                    <div class="col-span-2"><label class="form-label">通訊地址 *</label><input type="text" id="f-addr2" value="宜蘭市羅東鎮公正路50號" class="form-control form-control-sm"></div>
+                    <div><label class="font-bold">緊急聯絡人 *</label><input type="text" id="f-emg" value="曾爸爸" class="form-control form-control-sm"></div>
+                    <div><label class="font-bold">緊急聯絡人電話 *</label><input type="tel" id="f-emgphone" value="0922333444" class="form-control form-control-sm"></div>
+                </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div id="sec-2" class="step-section d-none space-y-3 text-xs">
+                <h5 class="font-black text-sm text-teal-800 border-b pb-2">📦 Step 2：填寫借用週期目的</h5>
+                <div><label class="font-bold">需要借用的輔具標的</label><input type="text" class="form-control form-control-sm bg-stone-50" value="自動留置物資 (識別代碼項目: {{ item_id }})" readonly></div>
+                <div><label class="font-bold">使用目的 *</label><select class="form-select form-select-sm"><option>急性骨折短期復健照顧</option><option>高齡退化長期長照</option></select></div>
+                <!-- 🌟 綁定週期變數 -->
+                <div><label class="font-bold">預計使用期間 *</label><select name="borrow_period" id="f-period" class="form-select form-select-sm"><option>短期：0-6個月</option><option>長期：一年以上</option></select></div>
+            </div>
+
+            <!-- Step 3 -->
+            <div id="sec-3" class="step-section d-none space-y-3 text-xs">
+                <h5 class="font-black text-sm text-teal-800 border-b pb-2">🛡️ Step 3：資料審查確認與送出</h5>
+                <div class="p-3 bg-stone-50 border rounded-xl font-bold text-stone-600 space-y-1">
+                    <div>✓ 借用人真實姓名：<span class="text-teal-800 font-black" id="rev-name"></span></div>
+                    <div>✓ 預計借用週期：<span class="text-orange-600" id="rev-period"></span></div>
+                </div>
+                <div class="p-3 bg-orange-50/50 border rounded-xl text-stone-500 text-[11px]">
+                    ℹ️ 提示：按下送出借用申請後，系統會自動在 SQLite 資料庫資產欄位中動態將「借用人」與「狀態」切換為長照社工審查中。
+                </div>
+            </div>
+
+            <div class="d-flex justify-between border-t pt-3 mt-4">
+                <button type="button" class="btn btn-sm btn-secondary d-none" id="btn-prev" onclick="move(-1)">上一步</button>
+                <button type="button" class="btn btn-sm btn-success ms-auto" id="btn-next" onclick="move(1)">下一步</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        function move(dir) {
+            if (dir === 1) {
+                if (currentStep === 1) {
+                    const reqs = ['f-name', 'f-idcard', 'f-phone', 'f-email', 'f-addr1', 'f-addr2', 'f-emg', 'f-emgphone'];
+                    let pass = true;
+                    reqs.forEach(f => {
+                        const el = document.getElementById(f);
+                        if(!el.value.trim()) { el.classList.add('is-invalid'); pass = false; }
+                        else { el.classList.remove('is-invalid'); }
+                    });
+                    if (!pass) { alert('💡 請完整填寫 Step 1 申請人的完整個資欄位！'); return; }
+                }
+                if (currentStep === 3) { document.getElementById('appForm').submit(); return; }
+            }
+            currentStep += dir;
+            render();
+        }
+        function render() {
+            for(let i=1; i<=3; i++) {
+                document.getElementById(`sec-${i}`).classList.toggle('d-none', i !== currentStep);
+                document.getElementById(`dot-${i}`).classList.toggle('active', i === currentStep);
+            }
+            document.getElementById('rev-name').innerText = document.getElementById('f-name').value;
+            document.getElementById('rev-period').innerText = document.getElementById('f-period').value;
+
+            document.getElementById('btn-prev').classList.toggle('d-none', currentStep === 1);
+            document.getElementById('btn-next').innerText = currentStep === 3 ? '確認無誤，送出借用申請 ➔' : '下一步';
+        }
+    </script>
+</body>
+</html>
