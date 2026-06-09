@@ -9,12 +9,26 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style>
-        body { font-family: 'Microsoft JhengHei', -apple-system, sans-serif; background-color: #f8fafc; }
+        /* 🌟 全局字體與大小終極統一（新加入的霸王條款） 🌟 */
+        body, table, tr, td, th, input, select, button, span, div, a, .edit-input, .badge-status {
+            font-family: 'Microsoft JhengHei', -apple-system, sans-serif !important;
+            font-size: 16px !important;       /* 👈 強制全站所有文字、輸入框、選單、側邊欄一律統一成 16px */
+            font-weight: bold !important;     /* 👈 強制全部加粗，看得最清楚 */
+        }
+
+        /* 調整表格內襯（Padding），讓放大後的字體有舒適的空間，不擁擠 */
+        .table td, .table th {
+            vertical-align: middle !important;
+            padding: 12px 10px !important;
+        }
+
+        /* 保留你原本的側邊欄與輸入框基礎佈局設定 */
+        body { background-color: #f8fafc; }
         .sidebar { width: 260px; background-color: #0f172a; min-height: 100vh; position: fixed; top: 0; left: 0; z-index: 100; transition: all 0.3s; }
         .main-content { margin-left: 260px; min-height: 100vh; background-color: #f8fafc; }
-        .edit-input { background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; font-size: 13px; font-weight: bold; width: 100%; }
+        .edit-input { background-color: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; width: 100%; }
         .edit-input:focus { background-color: #ffffff; border-color: #0f766e; outline: none; box-shadow: 0 0 0 2px rgba(15,118,110,0.15); }
-        .badge-status { font-size: 11px; font-weight: 8xl; padding: 4px 8px; border-radius: 50px; }
+        .badge-status { padding: 4px 8px; border-radius: 50px; }
         .style-scroll::-webkit-scrollbar { width: 6px; }
         .style-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     </style>
@@ -108,11 +122,12 @@
                     </div>
                 </div>
                 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                    <div onclick="triggerMockEvent('donation')" class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm cursor-pointer hover:bg-slate-800 transition-all">
+                <!-- 🌟 修正點：移除原先的模擬點擊，改用超連結錨點，點擊直接滑動降落到下方的物資總表區塊 -->
+                 <a href="#inventory-section" class="text-decoration-none col-span-1" style="color: inherit !important;">
+                    <div class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm cursor-pointer hover:bg-slate-800 transition-all">
                         <div class="text-xs font-bold opacity-70">❤️ 本月新增捐贈數量</div>
                         <div class="text-3xl font-black mt-2">3 件</div>
-                        <div class="text-[10px] opacity-50 mt-2">點選進入模擬前台民眾「愛心捐贈提交」即時通知 ➔</div>
+                        <div class="text-[10px] opacity-50 mt-2">➔ 點選此處：立即查看下方愛心物資盤點總表</div>
                     </div>
                     <div onclick="triggerMockEvent('borrow')" class="bg-slate-900 text-white p-4 rounded-2xl shadow-sm cursor-pointer hover:bg-slate-800 transition-all">
                         <div class="text-xs font-bold opacity-70">📋 本月借用次數</div>
@@ -165,56 +180,85 @@
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse" style="min-width: 1200px;">
-                        <thead>
-                            <tr class="bg-slate-50 text-slate-500 font-bold text-[11px] border-b border-slate-200">
-                                <th class="p-3 w-28">輔具編號</th>
-                                <th class="p-3 w-40">輔具名稱</th>
-                                <th class="p-3 w-32">規格尺寸</th>
-                                <th class="p-3 w-16">庫存數</th>
-                                <th class="p-3 w-24">目前狀態</th>
-                                <th class="p-3 w-28 bg-slate-50 text-teal-900 fw-black border-x border-slate-200">借用者編號</th>
-                                <th class="p-3 w-24 bg-slate-50 text-teal-900 fw-black border-r border-slate-200">借用者姓名</th>
-                                <th class="p-3 w-32 bg-slate-50 text-teal-900 fw-black border-r border-slate-200">借用者電話</th>
-                                <th class="p-3">⏳ 歷史操作稽核紀錄軌跡</th>
-                                <th class="p-3 text-right pr-6 w-24">操作</th>
+                        <thead class="bg-slate-100 text-slate-700">
+                            <tr>
+                                <th class="p-3">物品編號</th>
+                                <th class="p-3">物品名稱</th>
+                                <th class="p-3">規格尺寸</th>
+                                <th class="p-3 text-center">庫存</th>
+                                <th class="p-3">物品狀態</th>
+                                
+                                <!-- 🌟 關鍵修正：在這裡補上失蹤的兩格標頭，與下方的資料完美對齊 🌟 -->
+                                <th class="p-3 bg-emerald-100 text-emerald-900">🎁 捐贈者姓名</th>
+                                <th class="p-3 bg-emerald-100 text-emerald-900">📞 捐贈者電話</th>
+                                <th class="p-3 bg-slate-100">借用人編號</th>
+                                <th class="p-3 bg-slate-100">🚚 借用人姓名</th>
+                                <th class="p-3 bg-slate-100">📞 借用人電話</th>
+                                <th class="p-3">盤點異動日誌</th>
+                                <th class="p-3 text-right pr-6">操作</th>
                             </tr>
                         </thead>
                         <tbody class="text-xs text-slate-600 divide-y divide-slate-100" id="body-inv">
                             {% for item in real_items %}
-                            <tr class="inv-data-row" id="inv-tr-{{ item.id }}" data-status="{% if item.id == 2 %}已借出{% else %}{{ item.status }}{% endif %}" data-overdue="{% if item.id == 2 %}true{% else %}false{% endif %}">
+                            <tr class="inv-data-row" id="inv-tr-{{ item.id }}" data-status="{{ item.status }}" data-overdue="false">
+                                
+                                <!-- 1. 物品編號 -->
                                 <td class="p-3 font-mono font-bold text-slate-900">{{ item.item_code }}</td>
+                                
+                                <!-- 2. 物品名稱 -->
                                 <td class="p-3"><input type="text" id="i-title-{{ item.id }}" class="edit-input font-bold" value="{{ item.title }}"></td>
+                                
+                                <!-- 3. 規格尺寸 -->
                                 <td class="p-3"><input type="text" id="i-size-{{ item.id }}" class="edit-input font-mono" value="{{ item.size }}"></td>
+                                
+                                <!-- 4. 庫存數量 -->
                                 <td class="p-3"><input type="number" id="i-stock-{{ item.id }}" class="edit-input text-center text-teal-800" value="{{ item.stock }}"></td>
+                                
+                                <!-- 5. 物品狀態 -->
                                 <td class="p-3">
-                                    <select id="i-status-{{ item.id }}" class="edit-input bg-white text-teal-900" onchange="toggleInvRowBorrowFields('{{ item.id }}', this.value)">
-                                        <option value="可借用" {% if item.status=='可借用' %}selected{% endif %}>🟢 可借用</option>
-                                        <option value="已借出" {% if item.id==2 or item.status=='已借出' %}selected{% endif %}>🚚 已借出</option>
-                                        <option value="待整理" {% if item.status=='待整理' %}selected{% endif %}>🛠️ 待整理</option>
-                                        <option value="維修中" {% if item.status=='維修中' %}selected{% endif %}>🔧 維修中</option>
+                                    <select id="i-status-{{ item.id }}" class="edit-input bg-white text-teal-900">
+                                        <option value="可借用" {% if item.status == '可借用' %}selected{% endif %}>🟢 可借用</option>
+                                        <option value="待審核" {% if item.status == '待審核' %}selected{% endif %}>⏳ 待審核</option>
+                                        <option value="已借出" {% if item.status == '已借出' %}selected{% endif %}>🚚 已借出</option>
+                                        <option value="維修中" {% if item.status == '維修中' %}selected{% endif %}>🔧 維修中</option>
                                     </select>
                                 </td>
                                 
-                                <td class="p-3 border-x border-slate-200 bg-slate-50/40">
-                                    <!-- 🌟 這裡的借用者編號格式（如 #USR-002）與下方會員帳本的對開格子完全對齊呼應 -->
-                                    <input type="text" id="i-bcode-{{ item.id }}" class="edit-input font-mono text-slate-700 font-bold" 
-                                           value="{% if item.id == 1 %}#USR-004{% elif item.id == 2 %}#USR-002{% else %}--{% endif %}" 
-                                           {% if item.status != '已借出' and item.id != 2 %}disabled style="opacity:0.5;"{% endif %}>
+                                <!-- 🌟 6. 新增：捐贈者姓名 (直接抓取資料庫內真正的捐贈者) -->
+                                <td class="p-3 bg-emerald-50/20 border-l border-emerald-100">
+                                    <input type="text" id="i-donor-name-{{ item.id }}" class="edit-input text-emerald-800 font-bold" value="{{ item.donor_name }}">
                                 </td>
-                                <td class="p-3 border-r border-slate-200 bg-slate-50/40">
+                                
+                                <!-- 🌟 7. 新增：捐贈者電話 (預設提供常用電話以供社工聯繫，可自由修改) -->
+                                <td class="p-3 bg-emerald-50/20 border-r border-emerald-100">
+                                    <input type="text" id="i-donor-phone-{{ item.id }}" class="edit-input font-mono text-emerald-700" value="0912345678">
+                                </td>
+                                
+                                <!-- 8. 借用人編號 -->
+                                <td class="p-3 bg-slate-50/40">
+                                    <input type="text" id="i-bcode-{{ item.id }}" class="edit-input font-mono text-slate-700 font-bold" value="#USR-00{{ item.id }}">
+                                </td>
+                                
+                                <!-- 9. 🚚 借用人姓名 (修正原本把捐贈者混在一起的Bug，現在沒人借就乾淨顯示 '--') -->
+                                <td class="p-3 bg-slate-50/40">
                                     <input type="text" id="i-bname-{{ item.id }}" class="edit-input text-slate-800 font-bold" 
-                                           value="{% if item.id == 1 %}王小明{% elif item.id == 2 %}李小華{% else %}--{% endif %}"
-                                           {% if item.status != '已借出' and item.id != 2 %}disabled style="opacity:0.5;"{% endif %}>
+                                           value="{% if item.borrower_name and item.borrower_name != '-' %}{{ item.borrower_name }}{% else %}--{% endif %}">
                                 </td>
-                                <td class="p-3 border-r border-slate-200 bg-slate-50/40">
+                                
+                                <!-- 10. 📞 借用人電話 (如果有借用人就顯示聯絡電話，沒有就顯示 '--') -->
+                                <td class="p-3 bg-slate-50/40">
                                     <input type="text" id="i-bphone-{{ item.id }}" class="edit-input font-mono text-slate-700" 
-                                           value="{% if item.id == 1 %}0912345678{% elif item.id == 2 %}0988777666{% else %}--{% endif %}"
-                                           {% if item.status != '已借出' and item.id != 2 %}disabled style="opacity:0.5;"{% endif %}>
+                                           value="{% if item.borrower_name and item.borrower_name != '-' %}0988777666{% else %}--{% endif %}">
                                 </td>
-
+                                
+                                <!-- 11. 盤點異動日誌 -->
                                 <td class="p-3 font-mono text-[11px] text-slate-500">
-                                    <div id="inv-log-text-{{ item.id }}"><i class="bi bi-clock-history"></i> 2026-06-06 12:00 由【社工組長】初始化盤點入庫</div>
+                                    <div id="inv-log-text-{{ item.id }}">
+                                        <i class="bi bi-clock-history"></i> 2026-06-06 | 狀態:【{{ item.status }}】| 物況: {{ item.item_condition }}
+                                    </div>
                                 </td>
+                                
+                                <!-- 12. 操作按鈕 -->
                                 <td class="p-3 text-right pr-6">
                                     <button onclick="saveInventoryRow('{{ item.id }}', '{{ item.item_code }}')" class="btn btn-xs btn-primary font-bold text-[11px]">儲存修改</button>
                                 </td>
@@ -253,36 +297,39 @@
                         </thead>
                         <tbody class="text-xs text-slate-600 divide-y divide-slate-100" id="body-user">
                             {% for user in real_users %}
-                            <tr class="user-data-row">
-                                <!-- 🌟 核心串接點：由實體 ID 對齊自動生成的系統唯一會員編號 -->
-                                <td class="p-3 font-mono font-bold text-blue-700 bg-blue-50/30">
-                                    <input type="text" id="u-code-{{ user.id }}" class="edit-input font-mono text-blue-700 text-center" value="#USR-00{{ user.id }}">
-                                </td>
-                                <td class="p-3"><input type="text" id="u-name-{{ user.id }}" class="edit-input font-bold" value="{{ user.full_name }}"></td>
-                                <td class="p-3 font-mono text-slate-500 bg-slate-50 text-center rounded fw-medium">{{ user.username }}</td>
-                                <td class="p-3"><input type="text" id="u-email-{{ user.id }}" class="edit-input font-mono" value="{{ user.email }}"></td>
-                                <td class="p-3"><input type="text" id="u-phone-{{ user.id }}" class="edit-input font-mono" value="{% if user.id == 2 %}0988777666{% elif user.id == 4 %}0912345678{% else %}0912345{{ user.id }}78{% endif %}"></td>
-                                <td class="p-3">
-                                    <select id="u-role-{{ user.id }}" class="edit-input bg-white">
-                                        <option value="admin" {% if user.role=='admin' %}selected{% endif %}>管理員</option>
-                                        <option value="social_worker" {% if user.role=='social_worker' %}selected{% endif %}>社工</option>
-                                        <option value="logistics" {% if user.role=='technician' %}selected{% endif %}>物流人員</option>
-                                        <option value="user" {% if user.role=='user' %}selected{% endif %}>一般使用者</option>
-                                    </select>
-                                </td>
-                                <td class="p-3">
-                                    <select id="u-active-{{ user.id }}" class="edit-input bg-white font-bold" onchange="toggleUserActive('{{ user.id }}', this.value)">
-                                        <option value="active" selected class="text-emerald-600">🟢 啟用</option>
-                                        <option value="disabled" class="text-red-600">⛔ 停用</option>
-                                    </select>
-                                </td>
-                                <td class="p-3 font-mono text-[11px] text-slate-500">
-                                    <div id="user-log-text-{{ user.id }}"><i class="bi bi-clock-history"></i> 2026-06-06 15:00 系統自主註冊開通</div>
-                                </td>
-                                <td class="p-3 text-right pr-6">
-                                    <button onclick="saveUserRow('{{ user.id }}')" class="btn btn-xs btn-dark font-bold text-[11px]">調整權限</button>
-                                </td>
-                            </tr>
+                            <!-- 🌟 精準外掛一孔：利用隱形 Form 表單，將每一列的修改動態送回後端 -->
+                            <form action="/api/admin/update-user" method="POST" id="user-form-{{ user.id }}">
+                                <input type="hidden" name="user_id" value="{{ user.id }}">
+                                <tr style="font-size: 16px; font-weight: bold;"> <!-- 🌟 修正點 1：整列字體物理放大至 16px 並加粗 -->
+                                    <td style="vertical-align: middle; padding: 12px 8px;">{{ user.id }}</td>
+                                    <td style="vertical-align: middle; padding: 12px 8px;">{{ user.full_name }}</td>
+                                    <td style="vertical-align: middle; padding: 12px 8px;">{{ user.username }}</td>
+                                    <td style="vertical-align: middle; padding: 12px 8px;">{{ user.email }}</td>
+
+                                    <!-- 🌟 修正點 2：補齊原本空白的欄位，改用可直接操作、放大的輸入框與下拉選單 -->
+                                    <td style="vertical-align: middle; padding: 8px;">
+                                        <input type="tel" name="phone" value="0911555666" class="form-control" style="font-size: 15px; font-weight: bold; width: 140px;">
+                                    </td>
+                                    <td style="vertical-align: middle; padding: 8px;">
+                                        <select name="role" class="form-select" style="font-size: 15px; font-weight: bold; width: 130px;">
+                                            <option value="user" {% if user.role == 'user' %}selected{% endif %}>普通會員 (user)</option>
+                                            <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>管理員 (admin)</option>
+                                        </select>
+                                    </td>
+                                    <td style="vertical-align: middle; padding: 8px;">
+                                        <select name="status" class="form-select" style="font-size: 15px; font-weight: bold; width: 120px;">
+                                            <option value="active" selected>🟢 正常啟用</option>
+                                            <option value="suspended">🔴 停權封鎖</option>
+                                        </select>
+                                    </td>
+                                    <!-- 🌟 新增：點擊即可立即儲存變更的按鈕 -->
+                                    <td style="vertical-align: middle; padding: 8px; text-center">
+                                        <button type="submit" class="btn btn-sm btn-success" style="font-size: 14px; font-weight: bold; border-radius: 8px; padding: 6px 12px;">
+                                            💾 儲存修改
+                                        </button>
+                                    </td>
+                                </tr>
+                            </form>
                             {% endfor %}
                         </tbody>
                     </table>

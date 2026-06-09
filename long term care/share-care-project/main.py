@@ -292,6 +292,50 @@ def create_app() -> FastAPI:
         db.add(models.User(full_name=full_name, username=username, email=email, password_hash=password, role=role))
         db.commit()
         return HTMLResponse(content="<script>alert('註冊成功'); window.location.href='/catalog';</script>")
+    
+    # 🌟 請注意：async def 前方必須保持 4 個空格的縮排，與上下的路由對齊
+    @app.get("/api/check-username")
+    async def check_username_available(username: str, db: Session = Depends(get_db)):
+        # 1. 前往資料庫查詢這個帳號是否已經存在
+        user_exists = db.query(models.User).filter(models.User.username == username).first()
+        
+        # 2. 如果 user_exists 是 None，代表「沒人使用」，available 就要回傳 true
+        #    如果 user_exists 撈得到人，代表「有人用了」，available 就要回傳 false
+        is_available = True if user_exists is None else False
+        
+        return JSONResponse(content={"available": is_available})
+    
+    # ==================== 【5. 註冊信箱驗證碼 API】 ====================
+    @app.post("/api/send-email")
+    async def send_verification_email(email: str = Form(...)):
+        # 1. 產生 4 位數隨機驗證碼並暫存
+        code = f"{random.randint(1000, 9999)}"
+        TEMP_EMAIL_CODES[email] = code  
+        
+        try:
+            # 2. 設定信件內容與編碼
+            msg = MIMEText(f"您的長照共享平台安全驗證碼為：【 {code} 】，請於網頁輸入完成驗證。", "plain", "utf-8")
+            msg["Subject"] = "🤝 享輔・再相見 | 會員帳號開通驗證碼"
+            msg["From"] = GMAIL_ACCOUNT
+            msg["To"] = email
+            
+            # 3. 連線到 Gmail SMTP 伺服器並發信 (自動去除密碼中多餘的空格)
+            server = smtplib.SMTP_SSL("smtp.gmail.com", 465)
+            server.login(GMAIL_ACCOUNT, GMAIL_APP_PASSWORD.replace(" ", ""))
+            server.sendmail(GMAIL_ACCOUNT, [email], msg.as_string())
+            server.quit()
+            
+            return JSONResponse(content={"status": "success"})
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=str(e))
+
+    @app.post("/api/verify-code")
+    async def verify_email_code_on_place(email: str = Form(...), code: str = Form(...)):
+        # 4. 檢查使用者輸入的驗證碼是否與暫存相符
+        if email in TEMP_EMAIL_CODES and code == TEMP_EMAIL_CODES[email]:
+            VERIFIED_EMAILS.add(email)
+            return JSONResponse(content={"status": "verified"})
+        raise HTTPException(status_code=400, detail="驗證碼錯誤")
 
     return app
 
